@@ -16,6 +16,7 @@ import os
 import time
 import math
 import json
+import shutil
 import textwrap
 import subprocess
 from typing import Dict, List, Optional, Tuple
@@ -35,6 +36,12 @@ FONT_BOLD = os.path.join(FONTS_DIR, "Mukta-Bold.ttf")
 FONT_REGULAR = os.path.join(FONTS_DIR, "Mukta-Regular.ttf")
 
 CHROME_PATHS = [
+    shutil.which("chromium") or "",
+    shutil.which("chromium-browser") or "",
+    shutil.which("google-chrome") or "",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -43,7 +50,7 @@ CHROME_PATHS = [
 
 def get_browser_exe() -> Optional[str]:
     for p in CHROME_PATHS:
-        if os.path.exists(p):
+        if p and os.path.exists(p):
             return p
     return None
 
@@ -239,6 +246,9 @@ def build_scene_html(scene_info: dict, overall_title: str, bg_image_path: Option
         .bg-overlay { display: none; }
         """
 
+    font_bold_uri = "file:///" + os.path.abspath(FONT_BOLD).replace("\\", "/")
+    font_reg_uri = "file:///" + os.path.abspath(FONT_REGULAR).replace("\\", "/")
+
     html = f"""<!DOCTYPE html>
 <html lang="mr">
 <head>
@@ -247,6 +257,24 @@ def build_scene_html(scene_info: dict, overall_title: str, bg_image_path: Option
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
+  @font-face {{
+    font-family: 'MuktaLocal';
+    src: url('{font_reg_uri}') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+  }}
+  @font-face {{
+    font-family: 'MuktaLocal';
+    src: url('{font_bold_uri}') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+  }}
+  @font-face {{
+    font-family: 'MuktaLocal';
+    src: url('{font_bold_uri}') format('truetype');
+    font-weight: 800;
+    font-style: normal;
+  }}
   * {{
     margin: 0;
     padding: 0;
@@ -257,7 +285,7 @@ def build_scene_html(scene_info: dict, overall_title: str, bg_image_path: Option
     height: 1920px;
     background: #090D16;
     color: #FFFFFF;
-    font-family: 'Mukta', 'Nirmala UI', sans-serif;
+    font-family: 'MuktaLocal', 'Mukta', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -466,6 +494,7 @@ def render_scene_html_to_png(scene_info: dict, overall_title: str, out_png_path:
         "--headless=new",
         "--disable-gpu",
         "--no-sandbox",
+        "--disable-dev-shm-usage",
         f"--screenshot={os.path.abspath(out_png_path)}",
         "--window-size=1080,1920",
         "--default-background-color=00000000",
@@ -522,15 +551,13 @@ def render_scene_clip(scene_img_path: str, audio_file: str, duration: float, out
 
     cmd = [
         FFMPEG_EXE, "-y",
-        "-loop", "1", "-i", scene_img_path,
+        "-loop", "1", "-framerate", "30", "-i", scene_img_path,
         "-i", audio_file,
         "-vf", vf_filter,
-        "-c:v", "libx264",
+        "-r", "30",
+        "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
         "-t", str(duration),
-        "-pix_fmt", "yuv420p",
-        "-c:a", "aac",
-        "-b:a", "192k",
-        "-shortest",
         output_clip_path
     ]
     
@@ -539,102 +566,110 @@ def render_scene_clip(scene_img_path: str, audio_file: str, duration: float, out
         # Fallback to simple static scale without zoompan if filter fails
         cmd_fallback = [
             FFMPEG_EXE, "-y",
-            "-loop", "1", "-i", scene_img_path,
+            "-loop", "1", "-framerate", "30", "-i", scene_img_path,
             "-i", audio_file,
-            "-vf", "scale=1080:1920",
-            "-c:v", "libx264",
+            "-vf", "scale=1080:1920,format=yuv420p",
+            "-r", "30",
+            "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
             "-t", str(duration),
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac",
-            "-b:a", "192k",
-            "-shortest",
             output_clip_path
         ]
         subprocess.run(cmd_fallback, check=True)
         
     return output_clip_path
 
+def _probe_duration(media_path: str) -> float:
+    try:
+        p_res = subprocess.run([FFMPEG_EXE, "-i", media_path, "-f", "null", "-"], stderr=subprocess.PIPE, stdout=subprocess.PIPE, text=True, errors="replace")
+        for line in p_res.stderr.splitlines():
+            if "Duration:" in line:
+                parts = line.split("Duration:")[1].split(",")[0].strip()
+                h, m, s = parts.split(":")
+                return float(h) * 3600 + float(m) * 60 + float(s)
+    except Exception:
+        pass
+    return 0.0
+
 def combine_clips_with_music(clips_list: List[str], bg_music_path: Optional[str], output_final_mp4: str, ducking_vol: float = 0.12) -> str:
     """
-    Concatenates clips and cleanly layers background legal music with smooth 3s fade-out
+    Concatenates clips seamlessly with monotonic PTS using filter_complex concat=v=1:a=1
+    (eliminates 15s MP4 stream-copy cutoffs) and mixes full-length background music.
     """
     os.makedirs(os.path.dirname(os.path.abspath(output_final_mp4)), exist_ok=True)
     temp_dir = os.path.dirname(os.path.abspath(output_final_mp4))
-    
-    # 1. Create concat file list
-    concat_txt_path = os.path.join(temp_dir, "concat_clips.txt")
-    with open(concat_txt_path, "w", encoding="utf-8") as f:
-        for clip in clips_list:
-            clean_path = clip.replace("\\", "/")
-            f.write(f"file '{clean_path}'\n")
-            
+    valid_clips = [c for c in clips_list if c and os.path.exists(c) and os.path.getsize(c) > 1000]
+    if not valid_clips:
+        raise RuntimeError("No valid rendered scene clips found to concatenate")
+
     temp_combined = os.path.join(temp_dir, "temp_stitched_video.mp4")
-    
-    # 2. Concat demuxer
+
+    # 1. Reliable filter_complex concatenation (forces uniform 30fps + 44100Hz stereo PTS alignment)
+    input_args = []
+    filter_inputs = []
+    for i, clip in enumerate(valid_clips):
+        input_args.extend(["-i", clip])
+        filter_inputs.append(f"[{i}:v:0]fps=30,setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]")
+
+    concat_pairs = "".join([f"[v{i}][a{i}]" for i in range(len(valid_clips))])
+    filter_str = ";".join(filter_inputs) + f";{concat_pairs}concat=n={len(valid_clips)}:v=1:a=1[vout][aout]"
+
     concat_cmd = [
         FFMPEG_EXE, "-y",
-        "-f", "concat",
-        "-safe", "0",
-        "-i", concat_txt_path,
-        "-c", "copy",
+        *input_args,
+        "-filter_complex", filter_str,
+        "-map", "[vout]", "-map", "[aout]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
+        "-movflags", "+faststart",
         temp_combined
     ]
-    subprocess.run(concat_cmd, check=True, capture_output=True)
-    
-    # 3. Layer background music if available
-    if bg_music_path and os.path.exists(bg_music_path):
-        video_dur = 30.0
-        try:
-            cmd_probe = [FFMPEG_EXE, "-i", temp_combined, "-f", "null", "-"]
-            p_res = subprocess.run(cmd_probe, stderr=subprocess.PIPE, stdout=subprocess.PIPE, text=True, errors="replace")
-            for line in p_res.stderr.splitlines():
-                if "Duration:" in line:
-                    parts = line.split("Duration:")[1].split(",")[0].strip()
-                    h, m, s = parts.split(":")
-                    video_dur = float(h) * 3600 + float(m) * 60 + float(s)
-                    break
-        except Exception:
-            pass
+    c_res = subprocess.run(concat_cmd, capture_output=True, text=True, errors="replace")
+    if c_res.returncode != 0:
+        # Fallback demuxer only if filter_complex fails
+        concat_txt_path = os.path.join(temp_dir, "concat_clips.txt")
+        with open(concat_txt_path, "w", encoding="utf-8") as f:
+            for clip in valid_clips:
+                clean_path = clip.replace("\\", "/")
+                f.write(f"file '{clean_path}'\n")
+        subprocess.run([FFMPEG_EXE, "-y", "-f", "concat", "-safe", "0", "-i", concat_txt_path, "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-ar", "44100", "-ac", "2", temp_combined], check=True)
 
+    # 2. Mix background legal music cleanly across the ENTIRE combined video duration
+    if bg_music_path and os.path.exists(bg_music_path):
+        video_dur = _probe_duration(temp_combined) or 30.0
         fade_start = max(1.0, round(video_dur - 3.0, 1))
 
-        # Audio filter: duck bg music and mix with voiceover
         mix_cmd = [
             FFMPEG_EXE, "-y",
             "-i", temp_combined,
             "-stream_loop", "-1", "-i", bg_music_path,
             "-filter_complex",
-            f"[1:a]volume={ducking_vol},afade=t=out:st={fade_start}:d=3[bg];[0:a][bg]amix=inputs=2:duration=first:weights=1.0 0.8[aout]",
+            f"[1:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume={ducking_vol},afade=t=out:st={fade_start}:d=3[bg];[0:a][bg]amix=inputs=2:duration=first:weights=1.0 0.8:normalize=0[aout]",
             "-map", "0:v",
             "-map", "[aout]",
             "-c:v", "copy",
-            "-c:a", "aac",
-            "-b:a", "192k",
+            "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
+            "-t", f"{video_dur:.2f}",
             "-movflags", "+faststart",
-            "-shortest",
             output_final_mp4
         ]
         res = subprocess.run(mix_cmd, capture_output=True, text=True, errors="replace")
         if res.returncode != 0:
-            if os.path.exists(temp_combined):
-                if os.path.exists(output_final_mp4):
-                    os.remove(output_final_mp4)
-                fs_cmd = [FFMPEG_EXE, "-y", "-i", temp_combined, "-c", "copy", "-movflags", "+faststart", output_final_mp4]
-                subprocess.run(fs_cmd, check=True)
-    else:
-        if os.path.exists(temp_combined):
             if os.path.exists(output_final_mp4):
                 os.remove(output_final_mp4)
-            fs_cmd = [FFMPEG_EXE, "-y", "-i", temp_combined, "-c", "copy", "-movflags", "+faststart", output_final_mp4]
-            subprocess.run(fs_cmd, check=True)
-            
+            os.replace(temp_combined, output_final_mp4)
+    else:
+        if os.path.exists(output_final_mp4):
+            os.remove(output_final_mp4)
+        os.replace(temp_combined, output_final_mp4)
+
     # Cleanup temp
     if os.path.exists(temp_combined):
         try:
             os.remove(temp_combined)
         except Exception:
             pass
-            
+
     return output_final_mp4
 
 def render_advocate_explainer_reel(
@@ -697,15 +732,23 @@ def render_advocate_explainer_reel(
             pct = 40 + int((idx + 1) / total_scenes * 45)
             progress_callback(pct, f"सीन #{s_num} व्हिज्युअल व मोशन क्लिप तयार झाली ({idx+1}/{total_scenes})")
             
-    # 4. Resolve background music
+    # 4. Resolve background music (also map corporate_law / inspirational presets cleanly)
     bg_audio_path = None
     if bg_music_preset and bg_music_preset != "none":
-        candidate1 = os.path.join(BG_AUDIO_DIR, f"{bg_music_preset}_bg.mp3")
-        candidate2 = os.path.join(BG_AUDIO_DIR, f"{bg_music_preset}.mp3")
+        preset_map = {
+            "corporate_law": "dramatic_suspense",
+            "inspirational_success": "legal_ambient"
+        }
+        mapped_preset = preset_map.get(bg_music_preset, bg_music_preset)
+        candidate1 = os.path.join(BG_AUDIO_DIR, f"{mapped_preset}_bg.mp3")
+        candidate2 = os.path.join(BG_AUDIO_DIR, f"{mapped_preset}.mp3")
+        fallback_bg = os.path.join(BG_AUDIO_DIR, "legal_ambient_bg.mp3")
         if os.path.exists(candidate1):
             bg_audio_path = candidate1
         elif os.path.exists(candidate2):
             bg_audio_path = candidate2
+        elif os.path.exists(fallback_bg):
+            bg_audio_path = fallback_bg
             
     # 5. Combine clips and mix music
     final_reel_path = os.path.join(output_dir, "final_reel.mp4")

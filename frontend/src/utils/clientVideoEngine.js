@@ -134,8 +134,9 @@ export function parseScriptToScenesClient(rawText = '', title = '', targetDurati
     chunks = [title || 'महत्त्वाची कायदेशीर माहिती व नागरिकांचे हक्क'];
   }
 
-  // Clamp to max 5 crisp readable scenes
-  const maxScenes = 5;
+  // Allow up to 8 scenes for 90-second detailed scripts so nothing is truncated
+  const reqSec = Number(targetDurationSec) || 45;
+  const maxScenes = reqSec >= 75 || cleanText.length > 750 ? 8 : reqSec >= 55 || cleanText.length > 480 ? 6 : 5;
   while (chunks.length > maxScenes) {
     let minIdx = 0;
     let minLen = chunks[0].length + chunks[1].length;
@@ -158,9 +159,9 @@ export function parseScriptToScenesClient(rawText = '', title = '', targetDurati
     '🔔 फॉलो व शेअर करा'
   ];
 
-  // Weight duration by text length so longer explanations stay readable on screen
+  // Weight duration proportionally so the FULL requested duration (e.g. 30s, 45s, 60s, 90s) is preserved
   const totalChars = Math.max(1, chunks.reduce((acc, c) => acc + c.length, 0));
-  const safeDuration = Math.max(12, Math.min(35, Number(targetDurationSec) || 24));
+  const safeDuration = Math.max(15, Math.min(110, reqSec));
 
   return chunks.map((text, idx) => {
     const portion = text.length / totalChars;
@@ -497,8 +498,11 @@ export async function renderReelInBrowser({
   await ensureCanvasFontLoaded();
   if (onProgress) onProgress(15, 'विषयानुसार कायदेशीर दृश्ये आणि फॉन्ट लोड होत आहेत...');
 
-  // Map 30/45/60s slider to brisk client encode length (~14s / ~18s / ~22s) so mobile rendering finishes fast!
-  const targetSec = duration === '30' ? 14 : duration === '60' ? 22 : 18;
+  // Honor FULL requested duration (30s / 45s / 60s / 90s) or natural spoken word count length
+  const wordCount = String(scriptText || '').trim().split(/\s+/).filter(Boolean).length;
+  const requestedSec = Math.max(15, Number(duration) || 45);
+  const wordEstSec = Math.round(wordCount / 2.0);
+  const targetSec = Math.min(100, Math.max(requestedSec, wordEstSec));
   const scenes = parseScriptToScenesClient(scriptText, title, targetSec);
 
   // Preload all unique scene images
@@ -555,7 +559,7 @@ export async function renderReelInBrowser({
   if (bgMusic && bgMusic !== 'none') {
     try {
       const musicUrl =
-        bgMusic === 'dramatic_suspense'
+        bgMusic === 'dramatic_suspense' || bgMusic === 'corporate_law'
           ? './media/bg_audio/dramatic_suspense_bg.mp3'
           : './media/bg_audio/legal_ambient_bg.mp3';
 

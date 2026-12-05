@@ -1304,9 +1304,15 @@ router.get('/video-engine/preview/:folder/:filename', (req, res) => {
       return res.status(404).json({ error: 'व्हिडिओ फाईल आढळली नाही' });
     }
 
-    res.setHeader('Content-Type', 'video/mp4');
+    const stats = fs.statSync(filePath);
+    if (stats.size === 0) {
+      return res.status(500).json({ error: 'व्हिडिओ फाईल अपूर्ण आहे' });
+    }
+
+    const ext = path.extname(safeFilename).toLowerCase();
+    res.setHeader('Content-Type', ext === '.jpg' ? 'image/jpeg' : ext === '.png' ? 'image/png' : 'video/mp4');
     res.setHeader('Accept-Ranges', 'bytes');
-    res.sendFile(filePath);
+    res.sendFile(filePath, { acceptRanges: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -1322,7 +1328,16 @@ router.get('/video-engine/download/:folder/:filename', (req, res) => {
       return res.status(404).json({ error: 'व्हिडिओ फाईल आढळली नाही' });
     }
 
-    res.download(filePath, safeFilename);
+    const stats = fs.statSync(filePath);
+    if (stats.size === 0) {
+      return res.status(500).json({ error: 'व्हिडिओ फाईल अपूर्ण आहे' });
+    }
+
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('Content-Length', String(stats.size));
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
+    res.sendFile(filePath, { acceptRanges: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

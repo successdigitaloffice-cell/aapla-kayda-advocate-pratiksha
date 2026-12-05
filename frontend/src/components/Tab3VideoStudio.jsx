@@ -1471,11 +1471,12 @@ export default function Tab3VideoStudio({
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">व्हिडिओची अपेक्षित लांबी (Duration):</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
                       { dur: 30, label: '३० सेकंद (संक्षिप्त)' },
                       { dur: 45, label: '४५ सेकंद (सविस्तर)' },
-                      { dur: 60, label: '६० सेकंद (संपूर्ण सखोल)' }
+                      { dur: 60, label: '६० सेकंद (संपूर्ण)' },
+                      { dur: 90, label: '९० सेकंद (१.५ मिनिट)' }
                     ].map((item) => (
                       <button
                         key={item.dur}

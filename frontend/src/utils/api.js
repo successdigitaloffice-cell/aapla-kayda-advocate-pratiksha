@@ -228,7 +228,14 @@ export async function downloadFileFromUrl(url, defaultFilename = 'Aapla_Kayda_Re
   try {
     const res = await window.fetch(fullUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (ct.includes('application/json') || ct.includes('text/html')) {
+      throw new Error('सर्व्हरकडून वैध व्हिडिओ फाईल प्राप्त झाली नाही');
+    }
     const blob = await res.blob();
+    if (!blob || blob.size < 1024) {
+      throw new Error('डाऊनलोड झालेली फाईल अपूर्ण आहे');
+    }
     const blobUrl = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = blobUrl;
@@ -236,8 +243,9 @@ export async function downloadFileFromUrl(url, defaultFilename = 'Aapla_Kayda_Re
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setTimeout(() => window.URL.revokeObjectURL(blobUrl), 2500);
+    setTimeout(() => window.URL.revokeObjectURL(blobUrl), 5000);
   } catch (e) {
+    console.warn('Blob download error, opening direct stream:', e.message);
     window.open(fullUrl, '_blank');
   }
 }
@@ -401,12 +409,15 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
     }
 
     const isApi = pathStr.includes('/api/') || pathStr.includes('api/');
+    const isBinaryMedia =
+      pathStr.includes('/video-engine/download/') ||
+      pathStr.includes('/video-engine/preview/') ||
+      pathStr.includes('/video-engine/preview-audio/');
 
-    // Fast 0ms path on GitHub Pages: if backend is NOT yet confirmed 'online'
-    // (either 'checking' on initial boot or 'offline' when PC is OFF),
-    // immediately serve instant autonomous client data so page loads in <5ms with ZERO hangs/errors!
+    // Fast 0ms path on GitHub Pages for JSON API calls when backend is NOT confirmed 'online'
     if (
       isApi &&
+      !isBinaryMedia &&
       isHostedStaticEnvironment() &&
       window.__AK_BACKEND_STATUS__ !== 'online' &&
       !pathStr.includes('/api/health') &&
@@ -420,8 +431,14 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
     let timer = null;
     try {
       let fetchInit = init;
-      // Guard API calls with safe manual AbortController cleared cleanly in finally
-      if (isApi && !fetchInit?.signal && !pathStr.includes('/generate-video') && typeof AbortController !== 'undefined') {
+      // Guard JSON API calls with 4.5s timeout, NEVER abort binary MP4 downloads/streams!
+      if (
+        isApi &&
+        !isBinaryMedia &&
+        !fetchInit?.signal &&
+        !pathStr.includes('/generate-video') &&
+        typeof AbortController !== 'undefined'
+      ) {
         ctrl = new AbortController();
         timer = setTimeout(() => ctrl.abort(new Error('Request timeout')), 4500);
         fetchInit = { ...(init || {}), signal: ctrl.signal };
@@ -429,9 +446,8 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
 
       const res = await originalFetch.call(this, targetUrl, fetchInit);
       if (res.ok) {
-        // Pre-buffer JSON API responses under the same safe timeout guard so r.json() can never hang or reject downstream
         const ct = (res.headers.get('content-type') || '').toLowerCase();
-        if (isApi && ct.includes('application/json')) {
+        if (isApi && !isBinaryMedia && ct.includes('application/json')) {
           const textBody = await res.text();
           if (timer) clearTimeout(timer);
           return new Response(textBody, {
@@ -445,14 +461,14 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
       }
 
       if (timer) clearTimeout(timer);
-      if (isApi) {
+      if (isApi && !isBinaryMedia) {
         console.warn(`[AaplaKayda API] Backend returned HTTP ${res.status} for ${pathStr}. Serving standalone data.`);
         return getMockApiResponse(pathStr, init);
       }
       return res;
     } catch (networkError) {
       if (timer) clearTimeout(timer);
-      if (isApi) {
+      if (isApi && !isBinaryMedia) {
         if (isHostedStaticEnvironment() && !pathStr.includes('/api/health')) {
           updateBackendStatus('offline');
         }

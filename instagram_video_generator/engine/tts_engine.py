@@ -139,12 +139,13 @@ def generate_voiceover(text, voice_key="aarohi", out_mp3="voice.mp3", out_vtt=No
             time.sleep(1)
             
     if not success:
-        # If edge-tts failed, generate fallback silent placeholder audio with ffmpeg
-        print(f"[TTS FALLBACK] Generating fallback audio for: {clean_text[:30]}")
+        # Proportional silent fallback duration so scene timing is preserved rather than cut short
+        est_dur = max(4.0, round(len(clean_text.split()) / 2.1, 1))
+        print(f"[TTS FALLBACK] Generating {est_dur}s fallback audio for: {clean_text[:30]}")
         cmd = [
             FFMPEG_EXE, "-y",
-            "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
-            "-t", "4.0",
+            "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+            "-t", str(est_dur),
             "-c:a", "libmp3lame", "-b:a", "128k",
             out_mp3
         ]

@@ -405,6 +405,7 @@ export default function Tab5Settings({ currentUser, authToken, notify }) {
                 <option value="30">३० सेकंद (Short Hook)</option>
                 <option value="45">४५ सेकंद (Standard Reel)</option>
                 <option value="60">६० सेकंद (Full Legal Explanation)</option>
+                <option value="90">९० सेकंद (1.5 Min Deep Explainer)</option>
               </select>
             </div>
           </div>

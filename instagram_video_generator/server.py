@@ -34,14 +34,52 @@ from engine.marathi_normalizer import normalize_marathi_text
 app = Flask(__name__, static_folder="public", static_url_path="")
 CORS(app)
 
-PORT = 5055
+PORT = int(os.environ.get("VIDEO_STUDIO_PORT", 5055))
 OUTPUT_REELS_DIR = os.path.join(CURRENT_DIR, "output_reels")
 UPLOADS_DIR = os.path.join(CURRENT_DIR, "uploads")
+JOBS_DIR = os.path.join(OUTPUT_REELS_DIR, "_jobs")
 os.makedirs(OUTPUT_REELS_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
+os.makedirs(JOBS_DIR, exist_ok=True)
 
-# In-memory jobs status store
+# Persistent Jobs Status Store (survives server restarts!)
 JOBS = {}
+
+def _save_job(job_id: str):
+    if job_id not in JOBS:
+        return
+    try:
+        jpath = os.path.join(JOBS_DIR, f"{secure_filename(job_id)}.json")
+        tmp_path = jpath + ".tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(JOBS[job_id], f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, jpath)
+    except Exception as ex:
+        print(f"[JOB PERSIST WARN] Could not save job {job_id}: {ex}")
+
+def _load_persisted_jobs():
+    try:
+        for fn in os.listdir(JOBS_DIR):
+            if fn.endswith(".json"):
+                with open(os.path.join(JOBS_DIR, fn), "r", encoding="utf-8") as f:
+                    jdata = json.load(f)
+                    jid = jdata.get("job_id")
+                    if jid:
+                        # Mark any mid-flight jobs interrupted by unexpected crash cleanly
+                        if jdata.get("status") in ("queued", "processing"):
+                            res = jdata.get("result") or {}
+                            folder = res.get("folder_name", "")
+                            if folder and os.path.exists(os.path.join(OUTPUT_REELS_DIR, folder, "final_reel.mp4")):
+                                jdata["status"] = "completed"
+                                jdata["progress"] = 100
+                            else:
+                                jdata["status"] = "failed"
+                                jdata["error"] = "सर्व्हर रीस्टार्ट झाल्यामुळे अर्धवट राहिलेली प्रोसेस कृपया पुन्हा सुरू करा."
+                        JOBS[jid] = jdata
+    except Exception as ex:
+        print(f"[JOB LOAD WARN] {ex}")
+
+_load_persisted_jobs()
 
 def parse_pasted_script(raw_text: str, custom_title: str = None, duration: str = "45") -> dict:
     """
@@ -88,7 +126,9 @@ def parse_pasted_script(raw_text: str, custom_title: str = None, duration: str =
     dur_str = str(duration)
     if dur_str == "30":
         max_scenes = 4
-    elif dur_str == "60":
+    elif dur_str == "90" or len(text) > 750:
+        max_scenes = 8
+    elif dur_str == "60" or len(text) > 480:
         max_scenes = 6
     else:
         max_scenes = 5
@@ -271,7 +311,7 @@ def get_status():
         ],
         "default_speed": "1.10",
         "default_voice": "aarohi",
-        "durations": ["30", "45", "60"],
+        "durations": ["30", "45", "60", "90"],
         "bg_music_presets": [
             {"id": "legal_ambient", "name": "कायदेशीर व शांत पार्श्वसंगीत (Legal Ambient)", "file": "legal_ambient_bg.mp3"},
             {"id": "dramatic_suspense", "name": "सावधगिरी व इशारा (Dramatic Suspense)", "file": "dramatic_suspense_bg.mp3"},
@@ -323,6 +363,7 @@ def run_video_generation_job(job_id, script_data, voice_key, bg_music_preset, cu
         JOBS[job_id]["status"] = "processing"
         JOBS[job_id]["progress"] = 15
         JOBS[job_id]["message"] = f"मराठी कायदेशीर उच्चार आणि व्हॉइस-ओव्हर ({speed:.2f}x) तयार होत आहे..."
+        _save_job(job_id)
         
         # 1. Create dedicated reel folder
         reel_title_slug = secure_filename(script_data.get("id", "reel"))
@@ -347,6 +388,7 @@ def run_video_generation_job(job_id, script_data, voice_key, bg_music_preset, cu
         # 2. Audio Generation with Marathi Normalizer (7/12 -> सातबारा, कलमे, BNSS)
         JOBS[job_id]["progress"] = 30
         JOBS[job_id]["message"] = f"मराठी कायदेशीर आवाज तयार होत आहे... ({total_scenes} सीन्स)"
+        _save_job(job_id)
         
         scenes_with_audio = []
         if custom_audio_file and os.path.exists(custom_audio_file):
@@ -367,6 +409,7 @@ def run_video_generation_job(job_id, script_data, voice_key, bg_music_preset, cu
         def job_progress_cb(pct, msg):
             JOBS[job_id]["progress"] = pct
             JOBS[job_id]["message"] = msg
+            _save_job(job_id)
 
         final_mp4_path, clip_meta = render_advocate_explainer_reel(
             scenes_with_audio=scenes_with_audio,
@@ -381,6 +424,13 @@ def run_video_generation_job(job_id, script_data, voice_key, bg_music_preset, cu
         
         final_dur = get_audio_duration(final_mp4_path)
         final_size_mb = round(os.path.getsize(final_mp4_path) / (1024 * 1024), 2)
+        expected_min_dur = sum(float(c.get("duration", 0)) for c in clip_meta) * 0.80
+        if final_dur < expected_min_dur and len(clip_meta) > 1:
+            print(f"[DURATION WARN] Final MP4 duration ({final_dur:.1f}s) < expected ({expected_min_dur:.1f}s). Re-stitching without background loop conflict...")
+            all_clips = [os.path.join(clips_dir, c["clip_file"]) for c in clip_meta]
+            combine_clips_with_music(all_clips, None, final_mp4_path)
+            final_dur = get_audio_duration(final_mp4_path)
+            final_size_mb = round(os.path.getsize(final_mp4_path) / (1024 * 1024), 2)
         
         manifest = {
             "folder_name": folder_name,
@@ -411,12 +461,14 @@ def run_video_generation_job(job_id, script_data, voice_key, bg_music_preset, cu
             "explainer_mode": True,
             "clips": clip_meta
         }
+        _save_job(job_id)
     except Exception as e:
         import traceback
         traceback.print_exc()
         JOBS[job_id]["status"] = "failed"
         JOBS[job_id]["error"] = traceback.format_exc()
         JOBS[job_id]["message"] = f"त्रुटी: {str(e)}"
+        _save_job(job_id)
 
 @app.route("/api/preview-voice", methods=["POST"])
 def api_preview_voice():
@@ -529,6 +581,7 @@ def api_generate_video():
         "message": "व्हिडिओ रेंडरिंग प्रोसेस सुरू होत आहे...",
         "created_at": time.time()
     }
+    _save_job(job_id)
     
     avatar_path = data.get("avatar_path")
     # Launch in background thread
@@ -545,6 +598,15 @@ def api_generate_video():
 @app.route("/api/video-status/<job_id>", methods=["GET"])
 def get_video_status(job_id):
     job = JOBS.get(job_id)
+    if not job:
+        jpath = os.path.join(JOBS_DIR, f"{secure_filename(job_id)}.json")
+        if os.path.exists(jpath):
+            try:
+                with open(jpath, "r", encoding="utf-8") as f:
+                    job = json.load(f)
+                    JOBS[job_id] = job
+            except Exception:
+                pass
     if not job:
         return jsonify({"success": False, "error": "Job not found"}), 404
     return jsonify({"success": True, "job": job})
@@ -697,16 +759,25 @@ def serve_upload(filename):
 
 @app.route("/api/preview/<folder>/<path:filename>")
 def preview_file(folder, filename):
-    folder_path = os.path.join(OUTPUT_REELS_DIR, folder)
-    return send_from_directory(folder_path, filename)
+    folder_path = os.path.join(OUTPUT_REELS_DIR, secure_filename(folder))
+    file_path = os.path.join(folder_path, secure_filename(filename))
+    if not os.path.exists(file_path):
+        return jsonify({"error": "File not found"}), 404
+    resp = send_file(file_path, conditional=True)
+    resp.headers["Accept-Ranges"] = "bytes"
+    return resp
 
 @app.route("/api/download/<folder>/<path:filename>")
 def download_file(folder, filename):
-    folder_path = os.path.join(OUTPUT_REELS_DIR, folder)
-    file_path = os.path.join(folder_path, filename)
+    safe_name = secure_filename(filename)
+    folder_path = os.path.join(OUTPUT_REELS_DIR, secure_filename(folder))
+    file_path = os.path.join(folder_path, safe_name)
     if not os.path.exists(file_path):
-        return "File not found", 404
-    return send_file(file_path, as_attachment=True, download_name=filename)
+        return jsonify({"error": "File not found"}), 404
+    resp = send_file(file_path, as_attachment=True, download_name=safe_name, conditional=True)
+    resp.headers["Content-Length"] = str(os.path.getsize(file_path))
+    resp.headers["Accept-Ranges"] = "bytes"
+    return resp
 
 @app.route("/api/history", methods=["GET"])
 def get_history():
