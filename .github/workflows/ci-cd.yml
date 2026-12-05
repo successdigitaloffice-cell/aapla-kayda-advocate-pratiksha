@@ -39,7 +39,8 @@ jobs:
 
       - name: Sync Build to Docs Folder
         run: |
-          mkdir -p docs
+          mkdir -p docs/assets
+          rm -rf docs/assets/*
           cp -r frontend/dist/* docs/
           touch docs/.nojekyll
 

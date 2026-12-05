@@ -8,8 +8,43 @@ import {
 import { ALL_COMPLETE_SCRIPTS } from '../data/completeScriptsData';
 
 // Centralized API Base configuration
-// When hosted on GitHub Pages or custom domain, route API calls to the live Cloudflare HTTPS backend
-export const DEFAULT_LIVE_BACKEND_URL = 'https://harvest-bath-framing-rewards.trycloudflare.com';
+// When hosted on GitHub Pages or custom domain, route API calls to live backend if online,
+// otherwise run 100% autonomously in standalone browser mode (works even when PC is OFF!)
+export const DEFAULT_LIVE_BACKEND_URL = 'https://semi-antibodies-ind-interim.trycloudflare.com';
+
+export function isHostedStaticEnvironment() {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.hostname.includes('github.io') ||
+    window.location.hostname.includes('netlify.app') ||
+    window.location.hostname.includes('vercel.app') ||
+    window.location.protocol === 'file:'
+  );
+}
+
+export function getBackendStatus() {
+  if (typeof window === 'undefined') return 'online';
+  return window.__AK_BACKEND_STATUS__ || (isHostedStaticEnvironment() ? 'checking' : 'online');
+}
+
+function updateBackendStatus(nextStatus, liveUrl = null) {
+  if (typeof window === 'undefined') return;
+  window.__AK_BACKEND_STATUS__ = nextStatus;
+  if (liveUrl) {
+    window.__AK_BACKEND_URL__ = liveUrl;
+  }
+  window.dispatchEvent(new CustomEvent('ak_backend_status', { detail: { status: nextStatus, url: liveUrl || getActiveBackendUrl() } }));
+  if (nextStatus === 'online' && liveUrl) {
+    window.dispatchEvent(new CustomEvent('ak_backend_ready', { detail: liveUrl }));
+  }
+}
+
+export function subscribeBackendStatus(callback) {
+  if (typeof window === 'undefined') return () => {};
+  const handler = (e) => callback(e.detail);
+  window.addEventListener('ak_backend_status', handler);
+  return () => window.removeEventListener('ak_backend_status', handler);
+}
 
 export function getActiveBackendUrl() {
   if (typeof window === 'undefined') return DEFAULT_LIVE_BACKEND_URL;
@@ -33,8 +68,8 @@ export function resetBackendUrl() {
   window.__AK_BACKEND_URL__ = DEFAULT_LIVE_BACKEND_URL;
 }
 
-// Function to test if a backend URL is responsive
-export async function testBackendHealth(baseUrl, timeoutMs = 2500) {
+// Fast health probe (never hangs UI)
+export async function testBackendHealth(baseUrl, timeoutMs = 2200) {
   if (!baseUrl) return false;
   try {
     const clean = baseUrl.trim().replace(/\/$/, '');
@@ -47,75 +82,100 @@ export async function testBackendHealth(baseUrl, timeoutMs = 2500) {
       cache: 'no-store'
     });
     clearTimeout(timer);
-    return res.ok;
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => null);
+    return Boolean(data && (data.status === 'UP' || data.status === 'ok'));
   } catch (_) {
     return false;
   }
 }
 
-// Self-healing auto-discovery that ensures active backend connection
-export async function ensureBackendConnected() {
-  if (typeof window === 'undefined') return DEFAULT_LIVE_BACKEND_URL;
+let inFlightCheck = null;
 
-  // 1. If currently active backend responds, return it
-  const current = getActiveBackendUrl();
-  const currentAlive = await testBackendHealth(current, 2000);
-  if (currentAlive) {
-    window.__AK_BACKEND_URL__ = current;
-    return current;
+// Self-healing auto-discovery that resolves fast to 'online' or 'offline'
+export async function ensureBackendConnected(forceRecheck = false) {
+  if (typeof window === 'undefined') return null;
+
+  if (!isHostedStaticEnvironment()) {
+    // Localhost / LAN Express server
+    const ok = await testBackendHealth(window.location.origin, 2000);
+    updateBackendStatus(ok ? 'online' : 'offline', window.location.origin);
+    return ok ? window.location.origin : null;
   }
 
-  // 2. If current fails, try default URL if different
-  if (current !== DEFAULT_LIVE_BACKEND_URL) {
-    const defaultAlive = await testBackendHealth(DEFAULT_LIVE_BACKEND_URL, 2000);
-    if (defaultAlive) {
-      window.__AK_BACKEND_URL__ = DEFAULT_LIVE_BACKEND_URL;
-      localStorage.setItem('AK_CUSTOM_BACKEND_URL', DEFAULT_LIVE_BACKEND_URL);
-      window.dispatchEvent(new CustomEvent('ak_backend_ready', { detail: DEFAULT_LIVE_BACKEND_URL }));
-      return DEFAULT_LIVE_BACKEND_URL;
-    }
+  // If already determined offline recently (within 60s) and not forced, return immediately
+  const lastChecked = window.__AK_LAST_HEALTH_CHECK__ || 0;
+  if (!forceRecheck && Date.now() - lastChecked < 60000 && window.__AK_BACKEND_STATUS__ === 'offline') {
+    return null;
+  }
+  if (!forceRecheck && window.__AK_BACKEND_STATUS__ === 'online' && window.__AK_BACKEND_URL__) {
+    return window.__AK_BACKEND_URL__;
   }
 
-  // 3. Auto-discover from repo manifests
-  const manifestUrls = [
-    './tunnel_info.json',
-    'https://raw.githubusercontent.com/successdigitaloffice-cell/aapla-kayda-advocate-pratiksha/main/data/tunnel_info.json',
-    'https://raw.githubusercontent.com/successdigitaloffice-cell/aapla-kayda-advocate-pratiksha/main/docs/tunnel_info.json'
-  ];
+  if (inFlightCheck) return inFlightCheck;
 
-  for (const manifestUrl of manifestUrls) {
+  inFlightCheck = (async () => {
     try {
-      const res = await window.fetch(manifestUrl, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        const liveUrl = (data.cloudflareUrl || data.url || '').trim().replace(/\/$/, '');
-        if (liveUrl && liveUrl.startsWith('https://')) {
-          const isAlive = await testBackendHealth(liveUrl, 3000);
-          if (isAlive) {
-            window.__AK_BACKEND_URL__ = liveUrl;
-            localStorage.setItem('AK_CUSTOM_BACKEND_URL', liveUrl);
-            console.log('[API] Auto-discovered and verified live Cloudflare backend:', liveUrl);
-            window.dispatchEvent(new CustomEvent('ak_backend_ready', { detail: liveUrl }));
-            return liveUrl;
-          }
-        }
-      }
-    } catch (_) {}
-  }
+      updateBackendStatus('checking');
 
-  return current;
+      // 1. Check active custom/default backend URL
+      const current = getActiveBackendUrl();
+      if (await testBackendHealth(current, 2200)) {
+        window.__AK_LAST_HEALTH_CHECK__ = Date.now();
+        updateBackendStatus('online', current);
+        return current;
+      }
+
+      // 2. Check default URL if custom URL was stale
+      if (current !== DEFAULT_LIVE_BACKEND_URL && (await testBackendHealth(DEFAULT_LIVE_BACKEND_URL, 2200))) {
+        localStorage.setItem('AK_CUSTOM_BACKEND_URL', DEFAULT_LIVE_BACKEND_URL);
+        window.__AK_LAST_HEALTH_CHECK__ = Date.now();
+        updateBackendStatus('online', DEFAULT_LIVE_BACKEND_URL);
+        return DEFAULT_LIVE_BACKEND_URL;
+      }
+
+      // 3. Auto-discover latest tunnel URL from static manifest
+      const manifestUrls = [
+        './tunnel_info.json',
+        'https://raw.githubusercontent.com/successdigitaloffice-cell/aapla-kayda-advocate-pratiksha/main/data/tunnel_info.json'
+      ];
+
+      for (const manifestUrl of manifestUrls) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2000);
+          const res = await window.fetch(manifestUrl, { cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            const liveUrl = (data.cloudflareUrl || data.url || '').trim().replace(/\/$/, '');
+            if (liveUrl && liveUrl.startsWith('https://') && liveUrl !== current) {
+              if (await testBackendHealth(liveUrl, 2200)) {
+                localStorage.setItem('AK_CUSTOM_BACKEND_URL', liveUrl);
+                window.__AK_LAST_HEALTH_CHECK__ = Date.now();
+                updateBackendStatus('online', liveUrl);
+                return liveUrl;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      // PC backend is OFF — switch seamlessly to 24/7 Standalone Browser Mode
+      window.__AK_LAST_HEALTH_CHECK__ = Date.now();
+      updateBackendStatus('offline');
+      return null;
+    } finally {
+      inFlightCheck = null;
+    }
+  })();
+
+  return inFlightCheck;
 }
 
-// Trigger initial connection verification immediately on load
-if (typeof window !== 'undefined') {
-  const isHosted =
-    window.location.hostname.includes('github.io') ||
-    window.location.hostname.includes('netlify.app') ||
-    window.location.hostname.includes('vercel.app');
-
-  if (isHosted) {
-    ensureBackendConnected();
-  }
+// Run startup detection immediately when hosted statically
+if (typeof window !== 'undefined' && isHostedStaticEnvironment()) {
+  ensureBackendConnected();
 }
 
 export function getApiUrl(path) {
@@ -128,14 +188,7 @@ export function getApiUrl(path) {
   ) {
     return path;
   }
-  const isHosted =
-    typeof window !== 'undefined' &&
-    (window.location.hostname.includes('github.io') ||
-      window.location.hostname.includes('netlify.app') ||
-      window.location.hostname.includes('vercel.app') ||
-      window.location.protocol === 'file:');
-
-  if (isHosted) {
+  if (isHostedStaticEnvironment()) {
     const backend = getActiveBackendUrl().replace(/\/$/, '');
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
     return `${backend}${cleanPath}`;
@@ -144,12 +197,34 @@ export function getApiUrl(path) {
 }
 
 export function resolveMediaUrl(path) {
+  if (!path) return '';
+  if (
+    path.startsWith('blob:') ||
+    path.startsWith('data:') ||
+    path.startsWith('./') ||
+    path.startsWith('http://') ||
+    path.startsWith('https://')
+  ) {
+    return path;
+  }
   return getApiUrl(path);
 }
 
-export async function downloadFileFromUrl(url, defaultFilename = 'Advocate_Pratiksha_Reel.mp4') {
+export async function downloadFileFromUrl(url, defaultFilename = 'Aapla_Kayda_Reel.mp4') {
   if (!url) return;
   const fullUrl = resolveMediaUrl(url);
+
+  // Instant direct download for client-side Blob URLs or local static files
+  if (fullUrl.startsWith('blob:') || fullUrl.startsWith('./')) {
+    const link = document.createElement('a');
+    link.href = fullUrl;
+    link.download = defaultFilename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return;
+  }
+
   try {
     const res = await window.fetch(fullUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -161,9 +236,8 @@ export async function downloadFileFromUrl(url, defaultFilename = 'Advocate_Prati
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setTimeout(() => window.URL.revokeObjectURL(blobUrl), 2000);
+    setTimeout(() => window.URL.revokeObjectURL(blobUrl), 2500);
   } catch (e) {
-    // Direct open fallback if blob download encounters network/CORS issues
     window.open(fullUrl, '_blank');
   }
 }
@@ -173,9 +247,34 @@ export async function apiFetch(path, options = {}) {
   return window.fetch(url, options);
 }
 
-export function getMockApiResponse(path) {
+// LocalStorage helpers for Standalone Browser Persistence when PC is OFF
+function readLocalJson(key, fallbackVal) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallbackVal;
+  } catch (_) {
+    return fallbackVal;
+  }
+}
+
+function writeLocalJson(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (_) {}
+}
+
+export function getMockApiResponse(path, init = {}) {
   const p = String(path || '').toLowerCase();
+  const method = String(init?.method || 'GET').toUpperCase();
   let body = {};
+
+  let parsedBody = {};
+  if (init?.body && typeof init.body === 'string') {
+    try {
+      parsedBody = JSON.parse(init.body);
+    } catch (_) {}
+  }
+
   if (p.includes('trends/today') || p.includes('trends/refresh')) {
     body = FALLBACK_TRENDS_TODAY;
   } else if (p.includes('60-days-target')) {
@@ -184,19 +283,75 @@ export function getMockApiResponse(path) {
     body = { success: true, totalTracked: 90, tracker: FALLBACK_TRACKER_90 };
   } else if (p.includes('reels/active')) {
     body = FALLBACK_ACTIVE_REEL;
+  } else if (p.includes('/publish')) {
+    body = { success: true, message: 'Reel प्रकाशित म्हणून स्थानिक स्टोरेजमध्ये जतन केले!', fallback: true };
   } else if (p.includes('video-engine/history')) {
-    body = { success: true, count: (FALLBACK_REELS_HISTORY || []).length, reels: FALLBACK_REELS_HISTORY || [] };
+    const localReels = readLocalJson('aapla_kayda_client_reels_meta', []);
+    const merged = [...localReels, ...(FALLBACK_REELS_HISTORY || [])];
+    body = { success: true, count: merged.length, reels: merged };
   } else if (p.includes('content/all-scripts')) {
     body = { success: true, count: (ALL_COMPLETE_SCRIPTS || []).length, scripts: ALL_COMPLETE_SCRIPTS || [] };
   } else if (p.includes('content/video-tracking-status')) {
-    let savedMap = {};
-    try {
-      const raw = localStorage.getItem('aapla_kayda_video_tracking');
-      if (raw) savedMap = JSON.parse(raw);
-    } catch (_) {}
+    const savedMap = readLocalJson('aapla_kayda_video_tracking', {});
     body = { success: true, tracking: savedMap, list: Object.values(savedMap) };
   } else if (p.includes('content/toggle-video-created')) {
     body = { success: true, message: 'या कंटेंटवर व्हिडिओ बनवलेला आहे' };
+  } else if (p.includes('/settings')) {
+    const defaultSettings = {
+      gemini_api_key: '',
+      instagram_access_token: '',
+      instagram_account_id: '',
+      default_voice_speed: 'normal',
+      default_duration: '45',
+      dashboard_access_pin: '2026'
+    };
+    if (method === 'POST') {
+      const merged = { ...readLocalJson('aapla_kayda_settings', defaultSettings), ...parsedBody };
+      writeLocalJson('aapla_kayda_settings', merged);
+      body = { success: true, settings: merged };
+    } else {
+      body = readLocalJson('aapla_kayda_settings', defaultSettings);
+    }
+  } else if (p.includes('/backups/create')) {
+    const existing = readLocalJson('aapla_kayda_backups', []);
+    const snap = {
+      id: Date.now(),
+      filename: `aapla_kayda_snapshot_${new Date().toISOString().slice(0, 10)}.json`,
+      sizeBytes: 24576,
+      created_at: new Date().toISOString()
+    };
+    const updated = [snap, ...existing].slice(0, 10);
+    writeLocalJson('aapla_kayda_backups', updated);
+    body = { success: true, filename: snap.filename, sizeBytes: snap.sizeBytes };
+  } else if (p.includes('/backups')) {
+    body = { success: true, backups: readLocalJson('aapla_kayda_backups', []) };
+  } else if (p.includes('/admin/users')) {
+    const users = readLocalJson('aapla_kayda_offline_users', [
+      {
+        id: 'admin_pratiksha',
+        name: 'ॲडव्होकेट प्रतीक्षा (Admin)',
+        email: 'advocate.pratiksha.legal@gmail.com',
+        role: 'admin',
+        is_active: 1,
+        videos_generated_count: 14
+      }
+    ]);
+    const invitations = readLocalJson('aapla_kayda_offline_invites', [
+      { code: 'PRATIKSHA-VIP-2026', recipient_name: 'VIP टीम प्रवेश', max_uses: 10, used_count: 1, is_active: 1 }
+    ]);
+    body = { success: true, users, invitations };
+  } else if (p.includes('/admin/create-invite')) {
+    const code = `AK-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+    const invites = readLocalJson('aapla_kayda_offline_invites', []);
+    invites.unshift({
+      code,
+      recipient_name: parsedBody.recipient_name || 'आमंत्रित मित्र',
+      max_uses: parsedBody.max_uses || 5,
+      used_count: 0,
+      is_active: 1
+    });
+    writeLocalJson('aapla_kayda_offline_invites', invites);
+    body = { success: true, code };
   } else if (p.includes('auth/login') || p.includes('auth/register')) {
     body = {
       success: true,
@@ -209,7 +364,7 @@ export function getMockApiResponse(path) {
       }
     };
   } else if (p.includes('health')) {
-    body = { status: 'ok', mode: 'offline_autonomous_fallback', name: 'Aapla Kayda' };
+    body = { status: 'offline_standalone', mode: 'standalone_browser', name: 'Aapla Kayda' };
   } else {
     body = { success: true, fallback: true };
   }
@@ -220,12 +375,13 @@ export function getMockApiResponse(path) {
   });
 }
 
-// Global fetch interceptor so ANY relative /api/ fetch in the app
-// automatically routes to the live backend when on GitHub Pages,
-// and gracefully falls back to instant autonomous client data if backend is asleep
+// Global fetch interceptor:
+// - Routes relative /api/ calls to live backend when PC backend is online
+// - Immediately resolves via standalone client engine when PC backend is offline (zero 530 waits!)
 if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
   window.__AK_FETCH_INTERCEPTED__ = true;
   const originalFetch = window.fetch;
+
   window.fetch = async function (input, init) {
     let targetUrl = input;
     let pathStr = '';
@@ -235,11 +391,7 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
       if (input.startsWith('/api/') || input.startsWith('api/')) {
         targetUrl = getApiUrl(input);
       }
-    } else if (
-      input &&
-      typeof input === 'object' &&
-      typeof input.url === 'string'
-    ) {
+    } else if (input && typeof input === 'object' && typeof input.url === 'string') {
       pathStr = input.url;
       if (input.url.startsWith('/api/') || input.url.startsWith('api/')) {
         try {
@@ -250,18 +402,40 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
 
     const isApi = pathStr.includes('/api/') || pathStr.includes('api/');
 
+    // Fast path: When PC backend is known to be OFF, bypass dead tunnel immediately!
+    // (Exclude explicit /api/health checks so Reconnect buttons still probe the real URL)
+    if (
+      isApi &&
+      isHostedStaticEnvironment() &&
+      window.__AK_BACKEND_STATUS__ === 'offline' &&
+      !pathStr.includes('/api/health') &&
+      !pathStr.includes('/api/video-engine/generate-video') &&
+      !pathStr.includes('/api/video-engine/preview-voice')
+    ) {
+      return getMockApiResponse(pathStr, init);
+    }
+
     try {
-      const res = await originalFetch.call(this, targetUrl, init);
+      let fetchInit = init;
+      // Add automatic 4.5s timeout on relative /api calls so dead tunnels never hang the page
+      if (isApi && !fetchInit?.signal && !pathStr.includes('/generate-video') && typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+        fetchInit = { ...(init || {}), signal: AbortSignal.timeout(4500) };
+      }
+
+      const res = await originalFetch.call(this, targetUrl, fetchInit);
       if (res.ok) return res;
+
       if (isApi) {
-        console.warn(`[AaplaKayda API] Live backend returned HTTP ${res.status} for ${pathStr}. Serving autonomous client fallback.`);
-        return getMockApiResponse(pathStr);
+        console.warn(`[AaplaKayda API] Backend returned HTTP ${res.status} for ${pathStr}. Serving standalone data.`);
+        return getMockApiResponse(pathStr, init);
       }
       return res;
     } catch (networkError) {
       if (isApi) {
-        console.warn(`[AaplaKayda API] Network unavailable for ${pathStr}. Serving autonomous client fallback.`);
-        return getMockApiResponse(pathStr);
+        if (isHostedStaticEnvironment() && !pathStr.includes('/api/health')) {
+          updateBackendStatus('offline');
+        }
+        return getMockApiResponse(pathStr, init);
       }
       throw networkError;
     }

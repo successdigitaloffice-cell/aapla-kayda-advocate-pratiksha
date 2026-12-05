@@ -35,8 +35,18 @@ import {
   getActiveBackendUrl,
   setCustomBackendUrl,
   resetBackendUrl,
-  ensureBackendConnected
+  ensureBackendConnected,
+  getBackendStatus,
+  subscribeBackendStatus
 } from '../utils/api';
+import {
+  renderReelInBrowser,
+  getClientReelsMetadata,
+  getClientVideoBlob,
+  speakMarathiScript,
+  stopMarathiSpeech
+} from '../utils/clientVideoEngine';
+import InteractiveCanvasPlayer from './InteractiveCanvasPlayer';
 import { FALLBACK_REELS_HISTORY } from '../data/fallbackData';
 import VideoCreatedCheckbox from './VideoCreatedCheckbox';
 
@@ -269,13 +279,23 @@ export default function Tab3VideoStudio({
   const [renderError, setRenderError] = useState(null);
   const [renderedVideoUrl, setRenderedVideoUrl] = useState(null);
   const [downloadVideoUrl, setDownloadVideoUrl] = useState(null);
-  const [historyReels, setHistoryReels] = useState(FALLBACK_REELS_HISTORY || []);
+  const [renderedFileExt, setRenderedFileExt] = useState('mp4');
+  const [renderedMode, setRenderedMode] = useState('server'); // 'server' | 'client_video' | 'interactive'
+  const [interactiveScenes, setInteractiveScenes] = useState([]);
+  const [interactiveBgMusic, setInteractiveBgMusic] = useState(null);
+  const [isVoiceSyncActive, setIsVoiceSyncActive] = useState(false);
+  const [historyReels, setHistoryReels] = useState(() => [
+    ...getClientReelsMetadata(),
+    ...(FALLBACK_REELS_HISTORY || [])
+  ]);
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
   const [cloudBackendUrl, setCloudBackendUrl] = useState(getActiveBackendUrl());
+  const [backendModeStatus, setBackendModeStatus] = useState(getBackendStatus());
   const [customUrlInput, setCustomUrlInput] = useState(getActiveBackendUrl());
   const [showBackendConfig, setShowBackendConfig] = useState(false);
   const [backendTestStatus, setBackendTestStatus] = useState(null);
+  const livePreviewContainerRef = useRef(null);
 
   useEffect(() => {
     const handleBackendReady = (e) => {
@@ -286,8 +306,16 @@ export default function Tab3VideoStudio({
         loadReelsHistory();
       }
     };
+    const unsubscribe = subscribeBackendStatus((detail) => {
+      if (detail?.status) setBackendModeStatus(detail.status);
+      if (detail?.url) setCloudBackendUrl(detail.url);
+    });
     window.addEventListener('ak_backend_ready', handleBackendReady);
-    return () => window.removeEventListener('ak_backend_ready', handleBackendReady);
+    return () => {
+      window.removeEventListener('ak_backend_ready', handleBackendReady);
+      unsubscribe();
+      stopMarathiSpeech();
+    };
   }, []);
 
   const handleTestBackend = async (url) => {
@@ -351,16 +379,26 @@ export default function Tab3VideoStudio({
   }, [selectedTopic]);
 
   const loadReelsHistory = async () => {
+    const clientReels = getClientReelsMetadata();
     try {
       const res = await fetch(getApiUrl('/api/video-engine/history'));
       if (res.ok) {
         const data = await res.json();
-        const reels = data.reels || [];
-        setHistoryReels(reels);
+        const serverReels = data.reels || [];
+        const seen = new Set();
+        const combined = [...clientReels, ...serverReels].filter((r) => {
+          const key = r.folder_name || r.title;
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        setHistoryReels(combined);
+        return;
       }
     } catch (e) {
       console.error('Failed to load reels history:', e);
     }
+    setHistoryReels([...clientReels, ...(FALLBACK_REELS_HISTORY || [])]);
   };
 
   const generateWorkflowScript = (topicInput, categoryInput) => {
@@ -928,56 +966,140 @@ export default function Tab3VideoStudio({
   };
 
   const handlePreviewVoice = async () => {
+    if (isPreviewPlaying) {
+      stopMarathiSpeech();
+      if (audioPreviewRef.current) {
+        audioPreviewRef.current.pause();
+      }
+      setIsPreviewPlaying(false);
+      return;
+    }
+
     setIsPreviewPlaying(true);
+    const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
+    const chosenSpeed = speedMap[voiceSpeed] || 1.05;
+    const sample = `प्लॉट खरेदी करताना हा एक कागद तपासला नाही, तर तुमचे लाखो रुपये अडकू शकतात!`;
+
     try {
-      const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
-      const sample = `प्लॉट खरेदी करताना हा एक कागद तपासला नाही, तर तुमचे लाखो रुपये अडकू शकतात!`;
-      const res = await fetch(getApiUrl('/api/video-engine/preview-voice'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: sample,
-          voice: selectedVoice,
-          speed: speedMap[voiceSpeed] || 1.05
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.audio_url) {
-          const directUrl = data.audio_url.replace('/api/', '/api/video-engine/');
-          const resolvedAudio = resolveMediaUrl(directUrl);
-          const audio = new Audio(resolvedAudio);
-          audioPreviewRef.current = audio;
-          audio.play();
-          audio.onended = () => setIsPreviewPlaying(false);
-          audio.onerror = () => setIsPreviewPlaying(false);
-        } else {
-          setIsPreviewPlaying(false);
+      const liveUrl = await ensureBackendConnected();
+      if (liveUrl) {
+        const res = await fetch(getApiUrl('/api/video-engine/preview-voice'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: sample,
+            voice: selectedVoice,
+            speed: chosenSpeed
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.audio_url) {
+            const directUrl = data.audio_url.replace('/api/', '/api/video-engine/');
+            const resolvedAudio = resolveMediaUrl(directUrl);
+            const audio = new Audio(resolvedAudio);
+            audioPreviewRef.current = audio;
+            audio.play();
+            audio.onended = () => setIsPreviewPlaying(false);
+            audio.onerror = () => setIsPreviewPlaying(false);
+            return;
+          }
         }
-      } else {
-        setIsPreviewPlaying(false);
       }
     } catch (e) {
-      console.error('Voice preview failed:', e);
-      setIsPreviewPlaying(false);
+      console.warn('Backend voice preview unavailable, using Web Speech Marathi fallback:', e);
     }
+
+    // Standalone browser Marathi voiceover fallback (works when PC is OFF)
+    speakMarathiScript(sample, {
+      voice: selectedVoice,
+      speed: chosenSpeed,
+      onEnd: () => setIsPreviewPlaying(false),
+      onError: () => setIsPreviewPlaying(false)
+    });
   };
 
-  // REAL VIDEO GENERATION DISPATCH
-  const handleStartRealVideoGeneration = async () => {
+  // Standalone In-Browser Reel Renderer (works 100% when PC is OFF)
+  const runBrowserVideoRender = async ({ scriptText, title, durationOverride, triggerDownload = false }) => {
     setIsGenerating(true);
     setRenderError(null);
-    setRenderProgress(10);
-    setRenderStatusMessage('व्हिडिओ रेंडरिंग सुरू होत आहे...');
     setRenderedVideoUrl(null);
     setDownloadVideoUrl(null);
+    setRenderedMode('client_video');
+    setRenderProgress(12);
+    setRenderStatusMessage('ब्राउझर HD व्हिडिओ इंजिन सुरू होत आहे...');
     setCurrentStep(8);
 
     try {
-      await ensureBackendConnected();
+      const result = await renderReelInBrowser({
+        scriptText,
+        title: title || topicTitle,
+        duration: String(durationOverride || videoDuration),
+        bgMusic: selectedMusic,
+        onProgress: (pct, msg) => {
+          setRenderProgress(pct);
+          if (msg) setRenderStatusMessage(msg);
+        },
+        onPreviewCanvasReady: (canvas) => {
+          if (livePreviewContainerRef.current) {
+            livePreviewContainerRef.current.innerHTML = '';
+            canvas.className = 'w-full h-full object-contain block';
+            livePreviewContainerRef.current.appendChild(canvas);
+          }
+        }
+      });
 
-      const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
-      const fullScript = `${scriptData.hook}\n\n${scriptBody}\n\n${scriptData.callToAction}`;
+      if (result.mode === 'video') {
+        setRenderedMode('client_video');
+        setRenderedFileExt(result.ext || 'webm');
+        setRenderedVideoUrl(result.blobUrl);
+        setDownloadVideoUrl(result.blobUrl);
+        setInteractiveScenes(result.scenes || []);
+        setRenderProgress(100);
+        setRenderStatusMessage('अभिनंदन! तुमचा व्हिडिओ यशस्वीरीत्या तयार झाला आहे.');
+        loadReelsHistory();
+        if (triggerDownload && result.blobUrl) {
+          const safeName = `Aapla_Kayda_${(title || topicTitle || 'Reel').replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '_')}.${result.ext || 'webm'}`;
+          downloadFileFromUrl(result.blobUrl, safeName);
+        }
+      } else {
+        setRenderedMode('interactive');
+        setInteractiveScenes(result.scenes || []);
+        setInteractiveBgMusic(result.bgMusicUrl || null);
+        setRenderProgress(100);
+        setRenderStatusMessage('इंटरॲक्टिव्ह व्हिडिओ प्रिव्ह्यू तयार आहे!');
+      }
+    } catch (clientErr) {
+      console.error('Client video render error:', clientErr);
+      setRenderError(`व्हिडिओ तयार करताना त्रुटी आली: ${clientErr.message}`);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  // REAL VIDEO GENERATION DISPATCH (Server if PC Online, Seamless Browser Engine if PC OFF)
+  const handleStartRealVideoGeneration = async () => {
+    setIsGenerating(true);
+    setRenderError(null);
+    setRenderProgress(8);
+    setRenderStatusMessage('सर्व्हर व रेंडरिंग इंजिन तपासत आहे...');
+    setRenderedVideoUrl(null);
+    setDownloadVideoUrl(null);
+    setIsVoiceSyncActive(false);
+    stopMarathiSpeech();
+    setCurrentStep(8);
+
+    const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
+    const fullScript = `${scriptData.hook}\n\n${scriptBody}\n\n${scriptData.callToAction}`;
+
+    try {
+      const liveBackend = await ensureBackendConnected();
+
+      // If PC backend is OFF, render 100% natively inside browser without stalling!
+      if (!liveBackend) {
+        await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
+        return;
+      }
 
       const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
       const chosenSpeed = speedMap[voiceSpeed] || 1.05;
@@ -999,16 +1121,17 @@ export default function Tab3VideoStudio({
       });
 
       if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error || 'व्हिडिओ निर्मिती सुरू करताना त्रुटी आली.');
+        await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
+        return;
       }
 
       const initData = await res.json();
       const jobId = initData.job_id;
-      setRenderJobId(jobId);
 
       // Check if finished immediately from cache
       if (initData.already_completed && initData.result) {
+        setRenderedMode('server');
+        setRenderedFileExt('mp4');
         setRenderProgress(100);
         setRenderStatusMessage('व्हिडिओ तयार आहे!');
         const folder = initData.result.folder_name;
@@ -1020,15 +1143,39 @@ export default function Tab3VideoStudio({
         return;
       }
 
-      // Poll video job status
+      // If fallback mock returned without a real job_id, run browser engine immediately!
+      if (!jobId) {
+        await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
+        return;
+      }
+
+      setRenderJobId(jobId);
+
+      // Poll video job status with automatic browser fallback on disconnect
+      let pollFailCount = 0;
       const pollTimer = setInterval(async () => {
         try {
           const pollRes = await fetch(getApiUrl(`/api/video-engine/video-status/${jobId}`));
-          if (!pollRes.ok) return;
+          if (!pollRes.ok) {
+            pollFailCount++;
+            if (pollFailCount >= 4) {
+              clearInterval(pollTimer);
+              await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
+            }
+            return;
+          }
 
           const pollData = await pollRes.json();
-          if (!pollData.success || !pollData.job) return;
+          if (!pollData.success || !pollData.job) {
+            pollFailCount++;
+            if (pollFailCount >= 3) {
+              clearInterval(pollTimer);
+              await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
+            }
+            return;
+          }
 
+          pollFailCount = 0;
           const job = pollData.job;
           setRenderProgress(job.progress || 25);
           if (job.message) {
@@ -1037,6 +1184,8 @@ export default function Tab3VideoStudio({
 
           if (job.status === 'completed') {
             clearInterval(pollTimer);
+            setRenderedMode('server');
+            setRenderedFileExt('mp4');
             setIsGenerating(false);
             setRenderProgress(100);
             setRenderStatusMessage('अभिनंदन! तुमचा व्हिडिओ यशस्वीरीत्या तयार झाला आहे.');
@@ -1049,18 +1198,20 @@ export default function Tab3VideoStudio({
             loadReelsHistory();
           } else if (job.status === 'failed') {
             clearInterval(pollTimer);
-            setIsGenerating(false);
-            setRenderError(job.error || 'व्हिडिओ रेंडरिंग अयशस्वी झाले.');
+            await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
           }
         } catch (pollErr) {
-          console.error('Polling error:', pollErr);
+          pollFailCount++;
+          if (pollFailCount >= 4) {
+            clearInterval(pollTimer);
+            await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
+          }
         }
       }, 1500);
 
     } catch (err) {
-      console.error('Render trigger error:', err);
-      setIsGenerating(false);
-      setRenderError(err.message);
+      console.warn('Cloud render fallback to browser engine:', err);
+      await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
     }
   };
 
@@ -1095,16 +1246,21 @@ export default function Tab3VideoStudio({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Cloud Server Status Pill */}
+          {/* Cloud / Standalone Engine Status Pill */}
           <button
             onClick={() => setShowBackendConfig(!showBackendConfig)}
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-navy-950 border border-gold-500/30 text-gold-400 hover:border-gold-500 text-xs font-semibold transition-all shadow-sm"
-            title="क्लाउड व्हिडिओ सर्व्हर स्थिती तपासा किंवा बदला"
+            title="क्लाउड किंवा ब्राउझर व्हिडिओ इंजिन स्थिती पहा / बदला"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="hidden md:inline">Cloud Server:</span>
-            <span className="text-slate-200 font-mono text-[11px] max-w-[140px] truncate">
-              {cloudBackendUrl.replace('https://', '').replace('.trycloudflare.com', '')}
+            <span
+              className={`w-2 h-2 rounded-full animate-pulse ${
+                backendModeStatus === 'online' ? 'bg-emerald-400' : 'bg-sky-400'
+              }`}
+            />
+            <span className="text-slate-200 text-[11px] font-semibold truncate max-w-[180px]">
+              {backendModeStatus === 'online'
+                ? 'PC Cloud Server: Online'
+                : '24/7 Web Video Engine'}
             </span>
           </button>
 
@@ -1967,7 +2123,7 @@ export default function Tab3VideoStudio({
               <div className="flex flex-wrap items-center gap-2">
                 {/* FEATURE 1: Manual Video Created Checkbox */}
                 <VideoCreatedCheckbox
-                  item={selectedTopic || { title: reelTitle, category }}
+                  item={selectedTopic || { title: topicTitle, category: topicCategory }}
                   onNotify={notify}
                 />
 
@@ -2031,7 +2187,21 @@ export default function Tab3VideoStudio({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Left Column: Interactive Reel Video Player */}
               <div className="lg:col-span-5 bg-navy-900 rounded-2xl p-4 border border-navy-750 flex flex-col items-center justify-center text-center">
-                {renderedVideoUrl ? (
+                {isGenerating && !renderedVideoUrl && (
+                  <div className="w-full flex flex-col items-center mb-3">
+                    <div
+                      ref={livePreviewContainerRef}
+                      className="relative w-full max-w-[240px] sm:max-w-[260px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-gold-500/60 shadow-2xl bg-navy-950 flex items-center justify-center mx-auto"
+                    >
+                      <div className="flex flex-col items-center space-y-2 text-gold-400 text-xs p-4">
+                        <RefreshCw className="w-8 h-8 animate-spin" />
+                        <span>व्हिडिओ रेंडर होत आहे... ({renderProgress}%)</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {renderedVideoUrl && renderedMode !== 'interactive' ? (
                   <div className="w-full flex flex-col items-center">
                     <div
                       className="relative w-full max-w-[240px] sm:max-w-[260px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-gold-500/50 shadow-2xl bg-black mb-3 mx-auto"
@@ -2041,29 +2211,79 @@ export default function Tab3VideoStudio({
                         key={resolveMediaUrl(renderedVideoUrl)}
                         controls
                         playsInline
-                        preload="metadata"
+                        preload="auto"
                         src={resolveMediaUrl(renderedVideoUrl)}
+                        onPlay={() => {
+                          if (renderedMode === 'client_video' && isVoiceSyncActive) {
+                            const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
+                            const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
+                            speakMarathiScript(`${scriptData.hook}. ${scriptBody}. ${scriptData.callToAction}`, {
+                              voice: selectedVoice,
+                              speed: speedMap[voiceSpeed] || 1.05
+                            });
+                          }
+                        }}
+                        onPause={() => stopMarathiSpeech()}
+                        onEnded={() => {
+                          stopMarathiSpeech();
+                          setIsVoiceSyncActive(false);
+                        }}
+                        onError={() => {
+                          // If cached URL broke offline, switch smoothly to interactive player
+                          if (interactiveScenes.length > 0) {
+                            setRenderedMode('interactive');
+                          }
+                        }}
                         className="w-full h-full object-contain"
                       />
                     </div>
                     <div className="text-xs font-bold text-white max-w-xs">{topicTitle}</div>
                     <div className="text-[11px] text-slate-400 mt-1 flex items-center space-x-2">
-                      <span>1080 x 1920 Full HD</span>
+                      <span>{renderedMode === 'server' ? '1080 x 1920 Full HD' : '720 x 1280 Web HD'}</span>
                       <span>•</span>
-                      <span>मराठी व्हॉइस-ओव्हर सिंक</span>
+                      <span>{renderedMode === 'server' ? 'मराठी व्हॉइस-ओव्हर सिंक' : 'ऑडिओ + व्हिज्युअल्स'}</span>
                     </div>
                     <div className="text-[10px] text-slate-500 mt-1">
                       📱 स्क्रोल करण्यासाठी व्हिडिओच्या बाजूने किंवा खाली स्वाइप करा
                     </div>
 
+                    {renderedMode === 'client_video' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isVoiceSyncActive) {
+                            stopMarathiSpeech();
+                            setIsVoiceSyncActive(false);
+                          } else {
+                            setIsVoiceSyncActive(true);
+                            const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
+                            const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
+                            speakMarathiScript(`${scriptData.hook}. ${scriptBody}. ${scriptData.callToAction}`, {
+                              voice: selectedVoice,
+                              speed: speedMap[voiceSpeed] || 1.05,
+                              onEnd: () => setIsVoiceSyncActive(false)
+                            });
+                          }
+                        }}
+                        className={`mt-2.5 w-full max-w-[260px] flex items-center justify-center space-x-2 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          isVoiceSyncActive
+                            ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                            : 'bg-navy-800 hover:bg-navy-750 border-gold-500/30 text-gold-300'
+                        }`}
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        <span>{isVoiceSyncActive ? '🔊 मराठी व्हॉईस थांबवा' : '🔊 मराठी व्हॉईस ऐका (Audio Sync)'}</span>
+                      </button>
+                    )}
+
                     {downloadVideoUrl && (
                       <button
                         type="button"
-                        onClick={() => downloadFileFromUrl(downloadVideoUrl, `Aapla_Kayda_${(topicTitle || 'Reel').replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '_')}.mp4`)}
+                        onClick={() => downloadFileFromUrl(downloadVideoUrl, `Aapla_Kayda_${(topicTitle || 'Reel').replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '_')}.${renderedFileExt || 'mp4'}`)}
                         className="mt-3 w-full max-w-[260px] flex items-center justify-center space-x-2 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-extrabold text-xs shadow-lg shadow-gold-500/20 transition-all cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
-                        <span>Reel MP4 डाऊनलोड करा</span>
+                        <span>Reel ({(renderedFileExt || 'MP4').toUpperCase()}) डाऊनलोड करा</span>
                       </button>
                     )}
 
@@ -2077,7 +2297,30 @@ export default function Tab3VideoStudio({
                       <span>🔄 पुन्हा नवीन व्हिडिओ बनवा (Re-generate)</span>
                     </button>
                   </div>
-                ) : (
+                ) : renderedMode === 'interactive' && interactiveScenes.length > 0 ? (
+                  <div className="w-full flex flex-col items-center">
+                    <InteractiveCanvasPlayer
+                      scenes={interactiveScenes}
+                      title={topicTitle}
+                      bgMusicUrl={interactiveBgMusic}
+                      voice={selectedVoice}
+                      speed={voiceSpeed === 'slow' ? 0.95 : voiceSpeed === 'fast' ? 1.15 : 1.05}
+                    />
+                    <div className="text-xs font-bold text-white max-w-xs">{topicTitle}</div>
+                    <div className="text-[11px] text-emerald-400 mt-1">
+                      ✨ इंटरॲक्टिव्ह HD प्लेयर + मराठी ऑडिओ
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleStartRealVideoGeneration}
+                      disabled={isGenerating}
+                      className="mt-3 w-full max-w-[260px] flex items-center justify-center space-x-2 py-2 rounded-xl bg-navy-800 hover:bg-navy-750 text-slate-300 hover:text-white font-bold text-xs border border-navy-700 cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+                      <span>🔄 पुन्हा तयार करा</span>
+                    </button>
+                  </div>
+                ) : !isGenerating ? (
                   <div className="w-full max-w-[260px] aspect-[9/16] rounded-2xl bg-navy-950 border border-dashed border-navy-700 flex flex-col items-center justify-center p-4 text-slate-500 text-xs">
                     <Video className="w-10 h-10 mb-2 text-slate-600" />
                     <span>व्हिडिओ अद्याप रेंडर केलेला नाही</span>
@@ -2089,7 +2332,7 @@ export default function Tab3VideoStudio({
                       🎬 आत्ता व्हिडिओ रेंडर करा
                     </button>
                   </div>
-                )}
+                ) : null}
               </div>
 
               {/* Right Column: Instagram Ready Toolkit & Teleprompter */}
@@ -2188,10 +2431,30 @@ export default function Tab3VideoStudio({
                       <div className="mt-2.5 flex items-center space-x-2">
                         <button
                           type="button"
-                          onClick={() => {
-                            setRenderedVideoUrl(resolveMediaUrl(reel.preview_url));
-                            setDownloadVideoUrl(resolveMediaUrl(reel.download_url));
+                          onClick={async () => {
                             window.scrollTo({ top: 0, behavior: 'smooth' });
+                            setTopicTitle(reel.title || topicTitle);
+                            if (reel.is_client_rendered || reel.folder_name?.startsWith('client_reel_')) {
+                              const cachedBlob = await getClientVideoBlob(reel.folder_name);
+                              if (cachedBlob) {
+                                const url = URL.createObjectURL(cachedBlob);
+                                setRenderedMode('client_video');
+                                setRenderedFileExt(reel.file_ext || 'webm');
+                                setRenderedVideoUrl(url);
+                                setDownloadVideoUrl(url);
+                                return;
+                              }
+                            }
+                            if (backendModeStatus === 'online' && reel.preview_url) {
+                              setRenderedMode('server');
+                              setRenderedFileExt('mp4');
+                              setRenderedVideoUrl(resolveMediaUrl(reel.preview_url));
+                              setDownloadVideoUrl(resolveMediaUrl(reel.download_url));
+                              return;
+                            }
+                            // PC backend is OFF: reconstruct exact reel script and render cleanly in-browser
+                            const reconstructedScript = (reel.clips || []).map((c) => c.text).filter(Boolean).join('\n\n') || reel.title;
+                            await runBrowserVideoRender({ scriptText: reconstructedScript, title: reel.title });
                           }}
                           className="flex-1 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-750 text-[11px] font-bold text-gold-400 flex items-center justify-center space-x-1 cursor-pointer"
                         >
@@ -2200,9 +2463,25 @@ export default function Tab3VideoStudio({
                         </button>
                         <button
                           type="button"
-                          onClick={() => downloadFileFromUrl(reel.download_url, `${(reel.title || 'Reel').replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '_')}.mp4`)}
+                          onClick={async () => {
+                            const safeFile = `${(reel.title || 'Reel').replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '_')}.${reel.file_ext || 'mp4'}`;
+                            if (reel.is_client_rendered || reel.folder_name?.startsWith('client_reel_')) {
+                              const cachedBlob = await getClientVideoBlob(reel.folder_name);
+                              if (cachedBlob) {
+                                const url = URL.createObjectURL(cachedBlob);
+                                downloadFileFromUrl(url, safeFile);
+                                return;
+                              }
+                            }
+                            if (backendModeStatus === 'online' && reel.download_url) {
+                              downloadFileFromUrl(reel.download_url, safeFile);
+                              return;
+                            }
+                            const reconstructedScript = (reel.clips || []).map((c) => c.text).filter(Boolean).join('\n\n') || reel.title;
+                            await runBrowserVideoRender({ scriptText: reconstructedScript, title: reel.title, triggerDownload: true });
+                          }}
                           className="p-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 cursor-pointer"
-                          title="Download Reel MP4"
+                          title="Download Reel Video"
                         >
                           <Download className="w-3.5 h-3.5" />
                         </button>
@@ -2225,7 +2504,7 @@ export default function Tab3VideoStudio({
 
                 {/* FEATURE 1: Manual Video Created Checkbox */}
                 <VideoCreatedCheckbox
-                  item={selectedTopic || { title: reelTitle, category }}
+                  item={selectedTopic || { title: topicTitle, category: topicCategory }}
                   onNotify={notify}
                 />
               </div>

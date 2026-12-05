@@ -91,11 +91,11 @@ export default function Tab5Settings({ currentUser, authToken, notify }) {
   };
 
   const loadPublicUrl = () => {
-    // Current host or public tunnel URL
-    if (window.location.hostname.includes('trycloudflare.com')) {
-      setPublicUrl(window.location.origin);
+    // Use permanent GitHub Pages / live origin URL so mobile access works even when PC is OFF
+    if (window.location.hostname.includes('github.io') || window.location.hostname.includes('trycloudflare.com')) {
+      setPublicUrl(`${window.location.origin}${window.location.pathname}`);
     } else {
-      setPublicUrl('https://occasion-situated-adapted-eating.trycloudflare.com');
+      setPublicUrl('https://successdigitaloffice-cell.github.io/aapla-kayda-advocate-pratiksha/');
     }
   };
 

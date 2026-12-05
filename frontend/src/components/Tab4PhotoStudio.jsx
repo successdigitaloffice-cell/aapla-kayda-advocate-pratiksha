@@ -32,7 +32,7 @@ export default function Tab4PhotoStudio() {
         'तलाठ्याकडे फेरफार अर्जासोबत जोडण्यासाठी प्राथमिक पुरावा.'
       ],
       icon: MapPin,
-      previewUrl: '/api/video-engine/preview/test_explainer_reel/frame_scene3_survey.jpg'
+      previewUrl: './media/visuals/land_records/scene_3_solution_survey_map.jpg'
     },
     {
       id: 'doc_2',
@@ -48,7 +48,7 @@ export default function Tab4PhotoStudio() {
         'ई-हक्क (e-Haqq) पोर्टलवरून घरबसल्या फेरफार नोंद करण्याची सुविधा.'
       ],
       icon: Landmark,
-      previewUrl: '/api/video-engine/preview/test_explainer_reel/frame_scene2_satbara.jpg'
+      previewUrl: './media/visuals/land_records/scene_2_problem_satbara_ferfar.jpg'
     },
     {
       id: 'doc_3',
@@ -64,7 +64,7 @@ export default function Tab4PhotoStudio() {
         'Sub-Registrar कार्यालयाचा अधिकृत दस्त क्रमांक व ई-चलन पावतर.'
       ],
       icon: Scale,
-      previewUrl: '/api/video-engine/preview/test_explainer_reel/frame_scene4_deed.jpg'
+      previewUrl: './media/visuals/land_records/scene_4_cta_registered_deed.jpg'
     },
     {
       id: 'doc_4',
@@ -80,7 +80,7 @@ export default function Tab4PhotoStudio() {
         'प्लॉट खरेदीपूर्वी महसूल विभागाचा एन.ए. (Non-Agricultural) आदेश तपासा.'
       ],
       icon: AlertTriangle,
-      previewUrl: '/api/video-engine/preview/test_explainer_reel/frame_scene1_hook.jpg'
+      previewUrl: './media/visuals/land_records/scene_1_hook_plot_fraud.jpg'
     },
     {
       id: 'doc_5',
@@ -96,7 +96,7 @@ export default function Tab4PhotoStudio() {
         'RBI मार्गदर्शक तत्त्वानुसार ग्राहकाची चूक नसल्यास संपूर्ण रक्कम परतावा मिळण्याचा हक्क.'
       ],
       icon: FolderLock,
-      previewUrl: '/api/video-engine/preview/test_explainer_reel/frame_scene1_hook.jpg'
+      previewUrl: './media/visuals/cyber_crime/cyber_fraud_1930.jpg'
     },
     {
       id: 'doc_6',
@@ -112,7 +112,7 @@ export default function Tab4PhotoStudio() {
         'तहसीलदारांकडे वारसा फेरफार नोंद करताना मुलीचे नाव वगळणे बेकायदेशीर.'
       ],
       icon: BookOpen,
-      previewUrl: '/api/video-engine/preview/test_explainer_reel/frame_scene2_satbara.jpg'
+      previewUrl: './media/visuals/womens_rights/daughter_inheritance_sec6.jpg'
     }
   ];
 
