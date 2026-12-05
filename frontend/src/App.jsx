@@ -57,6 +57,10 @@ export default function App() {
   useEffect(() => {
     checkSavedSession();
     loadInitialData();
+
+    const onBackendReady = () => loadInitialData();
+    window.addEventListener('ak_backend_ready', onBackendReady);
+    return () => window.removeEventListener('ak_backend_ready', onBackendReady);
   }, []);
 
   const checkSavedSession = async () => {

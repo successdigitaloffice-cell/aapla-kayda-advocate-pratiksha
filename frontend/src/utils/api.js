@@ -402,12 +402,13 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
 
     const isApi = pathStr.includes('/api/') || pathStr.includes('api/');
 
-    // Fast path: When PC backend is known to be OFF, bypass dead tunnel immediately!
-    // (Exclude explicit /api/health checks so Reconnect buttons still probe the real URL)
+    // Fast 0ms path on GitHub Pages: if backend is NOT yet confirmed 'online'
+    // (either 'checking' on initial boot or 'offline' when PC is OFF),
+    // immediately serve instant autonomous client data so page loads in <5ms with ZERO hangs/errors!
     if (
       isApi &&
       isHostedStaticEnvironment() &&
-      window.__AK_BACKEND_STATUS__ === 'offline' &&
+      window.__AK_BACKEND_STATUS__ !== 'online' &&
       !pathStr.includes('/api/health') &&
       !pathStr.includes('/api/video-engine/generate-video') &&
       !pathStr.includes('/api/video-engine/preview-voice')
@@ -415,22 +416,42 @@ if (typeof window !== 'undefined' && !window.__AK_FETCH_INTERCEPTED__) {
       return getMockApiResponse(pathStr, init);
     }
 
+    let ctrl = null;
+    let timer = null;
     try {
       let fetchInit = init;
-      // Add automatic 4.5s timeout on relative /api calls so dead tunnels never hang the page
-      if (isApi && !fetchInit?.signal && !pathStr.includes('/generate-video') && typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
-        fetchInit = { ...(init || {}), signal: AbortSignal.timeout(4500) };
+      // Guard API calls with safe manual AbortController cleared cleanly in finally
+      if (isApi && !fetchInit?.signal && !pathStr.includes('/generate-video') && typeof AbortController !== 'undefined') {
+        ctrl = new AbortController();
+        timer = setTimeout(() => ctrl.abort(new Error('Request timeout')), 4500);
+        fetchInit = { ...(init || {}), signal: ctrl.signal };
       }
 
       const res = await originalFetch.call(this, targetUrl, fetchInit);
-      if (res.ok) return res;
+      if (res.ok) {
+        // Pre-buffer JSON API responses under the same safe timeout guard so r.json() can never hang or reject downstream
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (isApi && ct.includes('application/json')) {
+          const textBody = await res.text();
+          if (timer) clearTimeout(timer);
+          return new Response(textBody, {
+            status: res.status,
+            statusText: res.statusText,
+            headers: res.headers
+          });
+        }
+        if (timer) clearTimeout(timer);
+        return res;
+      }
 
+      if (timer) clearTimeout(timer);
       if (isApi) {
         console.warn(`[AaplaKayda API] Backend returned HTTP ${res.status} for ${pathStr}. Serving standalone data.`);
         return getMockApiResponse(pathStr, init);
       }
       return res;
     } catch (networkError) {
+      if (timer) clearTimeout(timer);
       if (isApi) {
         if (isHostedStaticEnvironment() && !pathStr.includes('/api/health')) {
           updateBackendStatus('offline');
