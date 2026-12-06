@@ -140,29 +140,69 @@ LEGAL_PRONUNCIATION_DICT: List[Tuple[str, str]] = [
     (r'\bFIR\b|\bएफआयआर\b|\bएफ\.?आय\.?आर\.?\b', 'एफ.आय.आर. प्रथम माहिती अहवाल'),
     (r'\bRTI\b|\bआरटीआय\b|\bआर\.?टी\.?आय\.?\b', 'माहिती अधिकार आर.टी.आय.'),
     (r'\bRERA\b|\bमहारेरा\b|\bरेरा\b', 'महारेरा'),
-    (r'\bMLRC\b|\bएमएलआरसी\b', 'महाराष्ट्र जमीन महसूल संहिता')
+    (r'\bMLRC\b|\bएमएलआरसी\b', 'महाराष्ट्र जमीन महसूल संहिता'),
+    (r'\bE-?Haqq\b|\bई-?हक्क\b', 'ई हक्क प्रणाली'),
+    (r'\bE-?Ferfar\b|\bई-?फेरफार\b', 'ई फेरफार प्रणाली'),
+    (r'\bE-?Mojani\b|\bई-?मोजणी\b', 'ई मोजणी'),
+    (r'\bMahabhumi\b|\bमहाभूमी\b', 'महाभूमी पोर्टल'),
+    (r'\bUDCPR\b|\bयुडीसीपीआर\b', 'यु.डी.सी.पी.आर. एकत्रित विकास नियंत्रण नियमावली'),
+    (r'\bFSI\b|\bएफएसआय\b', 'एफ.एस.आय. चटई क्षेत्र निर्देशांक'),
+    (r'\bTDR\b|\bटीडीआर\b', 'टी.डी.आर.'),
+    (r'\bOccupancy\s+Certificate\b|\bO\.C\.\b|\bOC\b', 'ओ.सी. भोगवटा प्रमाणपत्र'),
+    (r'\bCommencement\s+Certificate\b|\bC\.C\.\b|\bCC\b', 'सी.सी. बांधकाम प्रारंभ प्रमाणपत्र'),
+    (r'\bM\.?A\.?C\.?T\.?\b', 'एम.ए.सी.टी. मोटार अपघात न्यायाधिकरण'),
+    (r'\bD\.?R\.?T\.?\b', 'डी.आर.टी. कर्ज वसुली न्यायाधिकरण'),
+    (r'\bN\.?C\.?L\.?T\.?\b', 'एन.सी.एल.टी.'),
+    (r'\bJ\.?M\.?F\.?C\.?\b', 'जे.एम.एफ.सी. प्रथम वर्ग न्यायदंडाधिकारी'),
+    (r'\bC\.?J\.?M\.?\b', 'सी.जे.एम. मुख्य न्यायदंडाधिकारी'),
+    (r'\bPOCSO\b|\bपॉक्सो\b', 'पॉक्सो कायदा'),
+    (r'\bG\.?S\.?T\.?\b|\bजीएसटी\b', 'जी.एस.टी.'),
+    (r'\bT\.?D\.?S\.?\b|\bटीडीएस\b', 'टी.डी.एस.'),
+    (r'\bU\.?P\.?I\.?\b|\bयूपीआय\b', 'यु.पी.आय.'),
+    (r'\bO\.?T\.?P\.?\b|\bओटीपी\b', 'ओ.टी.पी.'),
+    (r'\bK\.?Y\.?C\.?\b|\bकेवायसी\b', 'के.वाय.सी.'),
+    (r'\bR\.?B\.?I\.?\b|\bआरबीआय\b', 'भारतीय रिझर्व्ह बँक आर.बी.आय.'),
+    (r'\bTransfer\s+of\s+Property\s+Act\b', 'मालमत्ता हस्तांतरण कायदा'),
+    (r'\bRegistration\s+Act\b', 'नोंदणी अधिनियम'),
+    (r'\bSpecial\s+Marriage\s+Act\b', 'विशेष विवाह कायदा'),
+    (r'\bHindu\s+Succession\s+Act\b', 'हिंदू वारसा हक्क कायदा'),
+    (r'\bDomestic\s+Violence\s+Act\b|\bPWDVA\b', 'कौटुंबिक हिंसाचार प्रतिबंधक कायदा'),
+    (r'\bConsumer\s+Protection\s+Act\b', 'ग्राहक संरक्षण कायदा'),
+    (r"\bMamlatdar'?s?\s+Courts?\s+Act\b", 'मामलेदार न्यायालय कायदा')
 ]
 
 # Historical Law Years Mapping
 YEARS_MAP: Dict[str, str] = {
     '1860': 'अठराशे साठ',
     '1872': 'अठराशे बहात्तर',
+    '1881': 'अठराशे एक्क्याऐंशी',
     '1882': 'अठराशे ब्याऐंशी',
     '1906': 'एकोणीसशे सहा',
     '1908': 'एकोणीसशे आठ',
     '1947': 'एकोणीसशे सेहेचाळीस',
+    '1948': 'एकोणीसशे अठ्ठेचाळीस',
     '1950': 'एकोणीसशे पन्नास',
+    '1952': 'एकोणीसशे बावन्न',
     '1954': 'एकोणीसशे चोपन्न',
     '1955': 'एकोणीसशे पंचावन्न',
     '1956': 'एकोणीसशे छप्पन्न',
+    '1961': 'एकोणीसशे एकसष्ट',
     '1966': 'एकोणीसशे छासष्ट',
+    '1971': 'एकोणीसशे एकाहत्तर',
     '1973': 'एकोणीसशे त्र्याहत्तर',
     '1981': 'एकोणीसशे एक्क्याऐंशी',
+    '1986': 'एकोणीसशे शहाऐंशी',
+    '1988': 'एकोणीसशे अठ्ठ्याऐंशी',
     '2000': 'दोन हजार',
     '2001': 'दोन हजार एक',
+    '2002': 'दोन हजार दोन',
     '2005': 'दोन हजार पाच',
+    '2006': 'दोन हजार सहा',
     '2011': 'दोन हजार अकरा',
+    '2013': 'दोन हजार तेरा',
+    '2015': 'दोन हजार पंधरा',
     '2016': 'दोन हजार सोळा',
+    '2019': 'दोन हजार एकोणीस',
     '2020': 'दोन हजार वीस',
     '2021': 'दोन हजार एकवीस',
     '2022': 'दोन हजार बावीस',
@@ -171,6 +211,25 @@ YEARS_MAP: Dict[str, str] = {
     '2025': 'दोन हजार पंचवीस',
     '2026': 'दोन हजार सव्वीस'
 }
+
+def year_to_marathi(year_str: str) -> str:
+    """Converts any 4-digit year (1800-2099) into natural Marathi spoken form."""
+    if year_str in YEARS_MAP:
+        return YEARS_MAP[year_str]
+    try:
+        y = int(year_str)
+    except ValueError:
+        return year_str
+    if 1800 <= y <= 1899:
+        rem = y % 100
+        return "अठराशे" if rem == 0 else f"अठराशे {number_to_marathi_words(rem)}"
+    if 1900 <= y <= 1999:
+        rem = y % 100
+        return "एकोणीसशे" if rem == 0 else f"एकोणीसशे {number_to_marathi_words(rem)}"
+    if 2000 <= y <= 2099:
+        rem = y % 100
+        return "दोन हजार" if rem == 0 else f"दोन हजार {number_to_marathi_words(rem)}"
+    return number_to_marathi_words(y)
 
 MONTHS_MARATHI: Dict[str, str] = {
     'jan': 'जानेवारी', 'feb': 'फेब्रुवारी', 'mar': 'मार्च', 'apr': 'एप्रिल',
@@ -301,8 +360,38 @@ JODSHABDH_PHONETIC_RULES: List[Tuple[str, str]] = [
     (r'स्त्रीधन', 'स्त्री धन'),
     (r'नातेसंबंध', 'नाते संबंध'),
     (r'दत्तक\s*विधान', 'दत्तक विधान'),
+    (r'पुनर्विवाह', 'पुनर् विवाह'),
 
-    # 8. English / Loanword clusters
+    # 8. Land Deeds, Receipts & Revenue Inflections (New)
+    (r'साठेखत', 'साठे खत'),
+    (r'गहाणखत', 'गहाण खत'),
+    (r'ताबापावती', 'ताबा पावती'),
+    (r'कब्जापावती', 'कब्जा पावती'),
+    (r'इसारपावती', 'इसार पावती'),
+    (r'विक्रीकरार', 'विक्री करार'),
+    (r'दुरुस्तीपत्र', 'दुरुस्ती पत्र'),
+    (r'मोजणीपत्रक', 'मोजणी पत्रक'),
+    (r'फेरफारनोंद', 'फेरफार नोंद'),
+    (r'न्यायनिर्णय', 'न्याय निर्णय'),
+    (r'पूर्वपरवानगी', 'पूर्व परवानगी'),
+    (r'वहिवाटदार', 'वहिवाट दार'),
+    (r'अतिक्रमणदार', 'अतिक्रमण दार'),
+    (r'मुद्रांकशुल्क', 'मुद्रांक शुल्क'),
+    (r'मोजणीशुल्क', 'मोजणी शुल्क'),
+    (r'मालमत्ताकर', 'मालमत्ता कर'),
+    (r'शासकीयनिर्णय', 'शासकीय निर्णय'),
+    (r'अवैधबांधकाम', 'अवैध बांधकाम'),
+    (r'पुनर्विलोकन', 'पुनर् विलोकन'),
+    (r'हस्तलिखित', 'हस्त लिखित'),
+
+    # 9. Statutory Connectors (अन्वये)
+    (r'कलमान्वये', 'कलम अन्वये'),
+    (r'कायद्यान्वये', 'कायद्या अन्वये'),
+    (r'अधिनियमान्वये', 'अधिनियमा अन्वये'),
+    (r'आदेशान्वये', 'आदेशा अन्वये'),
+    (r'नियमान्वये', 'नियमा अन्वये'),
+
+    # 10. English / Loanword clusters
     (r'ॲडव्होकेट|अ‍ॅडव्होकेट|एडव्होकेट', 'ॲड व्होकेट'),
     (r'चार्जशीट', 'चार्ज शीट')
 ]
@@ -426,6 +515,22 @@ def normalize_marathi_text(raw_text: str) -> str:
     s = re.sub(r'\b498\s*[-]?\s*[Aaअ]\b', 'चारशे अठ्ठ्याण्णव ए', s)
 
     # 8. SECTION (कलम) NUMBER & SUB-CLAUSE EXPANSION
+    # Normalize English Section/Sec. prefixes to Marathi कलम
+    s = re.sub(r'\b(?:Sections?|Sec\.?)\s*(\d+)', r'कलम \1', s, flags=re.I)
+
+    # Case-sensitive PAN Card check (avoid lowercase English 'pan')
+    s = re.sub(r'\bPAN\s*Card\b|\bPAN\b|\bपॅन\s*कार्ड\b', 'पॅन कार्ड', s)
+
+    # Paired sections: e.g. कलम 149 व 150, कलम 3 आणि 4
+    def replace_paired_kalam(m):
+        s1 = int(m.group(1))
+        conj = m.group(2)
+        s2 = int(m.group(3))
+        conj_word = ', ' if conj == ',' else f' {conj} '
+        return f"कलम {number_to_marathi_words(s1)}{conj_word}{number_to_marathi_words(s2)}"
+
+    s = re.sub(r'कलम\s*(\d+)\s*(व|आणि|,|ते)\s*(\d+)(?![a-zA-Z0-9\u0900-\u097F])', replace_paired_kalam, s)
+
     # Sub-clause: e.g. कलम 175(3), कलम 318(4), कलम 5(2), कलम 19(8)
     def replace_sub_kalam(m):
         sec = int(m.group(1))
@@ -434,22 +539,26 @@ def normalize_marathi_text(raw_text: str) -> str:
 
     s = re.sub(r'कलम\s*(\d+)\s*\(\s*(\d+)\s*\)', replace_sub_kalam, s)
 
-    # Letter section: e.g. कलम 8-ब, कलम 8B, कलम 41A, कलम 66D
+    # Letter section: e.g. कलम 8-ब, कलम 32-ग, कलम 8B, कलम 41A, कलम 66D
+    letter_map = {
+        'A': 'ए', 'B': 'बी', 'C': 'सी', 'D': 'डी', 'E': 'ई', 'F': 'एफ', 'G': 'जी', 'H': 'एच',
+        'अ': 'अ', 'ब': 'ब', 'क': 'क', 'ड': 'ड', 'ग': 'ग', 'ई': 'ई', 'म': 'म', 'ह': 'ह'
+    }
+
     def replace_letter_kalam(m):
         sec = int(m.group(1))
         letter = m.group(2).upper()
-        letter_map = {'A': 'ए', 'B': 'बी', 'C': 'सी', 'D': 'डी', 'F': 'एफ', 'ब': 'ब', 'अ': 'अ', 'क': 'क', 'ड': 'ड'}
         return f"कलम {number_to_marathi_words(sec)} {letter_map.get(letter, letter)}"
 
-    s = re.sub(r'कलम\s*(\d+)\s*[-]?\s*([a-zA-Zबअकड])\b', replace_letter_kalam, s)
-    s = re.sub(r'कलम\s*(\d+)\s*\(\s*([a-zA-Z])\s*\)', lambda m: f"कलम {number_to_marathi_words(int(m.group(1)))} उपकलम {m.group(2).upper()}", s)
+    s = re.sub(r'कलम\s*(\d+)\s*[-]?\s*([a-zA-Zअआइईउकखगघबडमह])(?![a-zA-Z0-9\u0900-\u097F])', replace_letter_kalam, s)
+    s = re.sub(r'कलम\s*(\d+)\s*\(\s*([a-zA-Z])\s*\)', lambda m: f"कलम {number_to_marathi_words(int(m.group(1)))} उपकलम {letter_map.get(m.group(2).upper(), m.group(2).upper())}", s)
 
     # Pure numeric section: e.g. कलम 420, कलम 138, कलम 35
     def replace_plain_kalam(m):
         sec = int(m.group(1))
         return f"कलम {number_to_marathi_words(sec)}"
 
-    s = re.sub(r'कलम\s*(\d+)\b', replace_plain_kalam, s)
+    s = re.sub(r'कलम\s*(\d+)(?![a-zA-Z0-9\u0900-\u097F])', replace_plain_kalam, s)
 
     # 9. STEPS & ORDINALS (उदा. पायरी १, पायरी २, फॉर्म १६)
     s = re.sub(r'\bपायरी\s*(\d+)', lambda m: f"पायरी क्रमांक {number_to_marathi_words(int(m.group(1)))}", s)
@@ -489,15 +598,14 @@ def normalize_marathi_text(raw_text: str) -> str:
         month = m.group(2)
         year = m.group(3) if m.group(3) else ""
         day_word = number_to_marathi_words(day)
-        year_word = f" {YEARS_MAP.get(year, number_to_marathi_words(int(year)))}" if year and year.isdigit() else ""
+        year_word = f" {year_to_marathi(year)}" if year and year.isdigit() else ""
         return f"{day_word} {month}{year_word}"
 
     months_regex = r'(जानेवारी|फेब्रुवारी|मार्च|एप्रिल|मे|जून|जुलै|ऑगस्ट|सप्टेंबर|ऑक्टोबर|नोव्हेंबर|डिसेंबर)'
     s = re.sub(rf'\b(\d{{1,2}})\s*{months_regex}(?:\s*(\d{{4}}))?', replace_date, s)
 
-    # 4-digit years
-    for y_k, y_v in YEARS_MAP.items():
-        s = re.sub(rf'\b{y_k}\b', y_v, s)
+    # Dynamic 4-digit statutory/calendar years (1800-2049)
+    s = re.sub(r'\b(18\d{2}|19\d{2}|20[0-4]\d)\b', lambda m: year_to_marathi(m.group(1)), s)
 
     # 13. QUANTITIES & MEASUREMENTS (उदा. १५ दिवसांची, ६० दिवसांत, २ वर्षांपर्यंत, ७ वर्षांपेक्षा)
     def replace_quantities(m):
@@ -505,7 +613,7 @@ def normalize_marathi_text(raw_text: str) -> str:
         unit = m.group(2)
         return f"{number_to_marathi_words(n)} {unit}"
 
-    quantity_words = r'(दिवस|दिवसांत|दिवसांच्या|दिवसांची|तास|तासांत|महिने|महिन्यांत|वर्षे|वर्षांत|वर्षांचा|वर्षांचे|वर्षांपर्यंत|वर्षांखालील|वर्षांपेक्षा|गुंठा|गुंठे|एकर|तोळे|पट|रुपये|साक्षीदार|साक्षीदारांसह|साक्षीदारांच्या|पायऱ्या|पायऱ्यांचा|कागदपत्रे|अधिकार|नियम|मुद्दे)'
+    quantity_words = r'(दिवस|दिवसांत|दिवसांच्या|दिवसांची|तास|तासांत|तासांची|तासांचे|मिनिटे|मिनिटांत|मिनिटांचा|महिने|महिन्यांत|वर्षे|वर्षांत|वर्षांचा|वर्षांचे|वर्षांपर्यंत|वर्षांखालील|वर्षांपेक्षा|गुंठा|गुंठे|एकर|हेक्टर|आर|तोळे|पट|रुपये|रुपयांचा|रुपयांची|रुपयांचे|साक्षीदार|साक्षीदारांसह|साक्षीदारांच्या|पायऱ्या|पायऱ्यांचा|कागदपत्रे|अधिकार|नियम|मुद्दे|कलमे|पावले|टप्प्यांत)'
     s = re.sub(rf'\b(\d+)\s*{quantity_words}', replace_quantities, s)
     s = re.sub(r'\b(\d+)\s*(?:sq\s*ft|स्क्वेअर\s*फूट|चौ\.?\s*फूट)', lambda m: f"{number_to_marathi_words(int(m.group(1)))} चौरस फूट", s, flags=re.I)
     s = re.sub(r'\b(\d+)\s*(?:चौ\.?\s*मीटर|चौरस\s*मीटर)', lambda m: f"{number_to_marathi_words(int(m.group(1)))} चौरस मीटर", s, flags=re.I)
@@ -528,17 +636,19 @@ def normalize_marathi_text(raw_text: str) -> str:
             continue
         s = re.sub(pattern, replacement, s, flags=re.IGNORECASE)
 
-    # 16. REMAINING STANDALONE NUMBERS (1 to 999)
-    s = re.sub(r'\b\d{1,3}\b', lambda m: number_to_marathi_words(int(m.group(0))), s)
+    # 16. REMAINING STANDALONE NUMBERS (1 to 9,99,999)
+    s = re.sub(r'\b\d{1,6}\b', lambda m: number_to_marathi_words(int(m.group(0))), s)
 
     # 17. SANSKRIT/MARATHI COMPOUND WORDS & JODSHABDH PHONETIC CLARITY
     for pat, repl in JODSHABDH_PHONETIC_RULES:
         s = re.sub(mr_stem(pat), repl + r'\1', s)
 
     # 18. CLEAN PUNCTUATION FOR NATURAL BREATH PAUSES
+    s = re.sub(r'[:]+', ', ', s)
     s = re.sub(r'[!]+', '! ', s)
     s = re.sub(r'[?]+', '? ', s)
     s = re.sub(r'[,]+', ', ', s)
+    s = re.sub(r'\s+,', ',', s)
     s = re.sub(r'\s{2,}', ' ', s)
 
     return s.strip()

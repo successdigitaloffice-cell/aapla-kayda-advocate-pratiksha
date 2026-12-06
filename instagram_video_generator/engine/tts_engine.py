@@ -36,14 +36,14 @@ def speed_to_rate(speed) -> str:
     """
     Converts numeric speed multipliers (0.85, 0.95, 1.0, 1.05, 1.10, 1.15, 1.25)
     to edge_tts percentage string (e.g. "-5%", "+0%", "+5%", "+10%", "+15%").
-    Default is 1.05x (+5%) for crystal-clear, articulate, natural Marathi pace.
+    Default is 1.10x (+10%) for crystal-clear, articulate, natural Marathi pace.
     """
     if speed is None:
-        return "+5%"
+        return "+10%"
     try:
         val = float(speed)
     except (ValueError, TypeError):
-        return "+5%"
+        return "+10%"
     
     # Calculate percentage offset from 1.0
     pct = int(round((val - 1.0) * 100))

@@ -7,7 +7,7 @@ import { drawReelFrame, speakMarathiScript, stopMarathiSpeech } from '../utils/c
  * - Used if browser doesn't support MediaRecorder video encoding (e.g. restricted iOS in-app WebView)
  * - Plays smooth Ken Burns scenes, kinetic Marathi typography, music & speech narration live!
  */
-export default function InteractiveCanvasPlayer({ scenes = [], title = '', bgMusicUrl = null, voice = 'aarohi', speed = 1.05 }) {
+export default function InteractiveCanvasPlayer({ scenes = [], title = '', bgMusicUrl = null, voice = 'aarohi', speed = 1.10 }) {
   const canvasRef = useRef(null);
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);

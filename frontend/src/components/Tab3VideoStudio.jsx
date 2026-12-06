@@ -437,7 +437,7 @@ export default function Tab3VideoStudio({
       hook = `तुम्ही १ किंवा २ गुंठे अनधिकृत प्लॉटवर घर बांधले आहे? मनपा किंवा नगरपालिकेकडून नोटीस येण्यापूर्वी हा एक गुंठेवारी नियम त्वरित समजून घ्या!`;
       formatA = `समजा, पुण्याच्या बाणेर किंवा चाकण भागात एका मध्यमवर्गीय कुटुंबाने २ गुंठे प्लॉट साध्या नोटरीवर घेतला आणि घर बांधायला सुरुवात केली, पण मनपाने बांधकाम अनधिकृत ठरवून डिमोलिशनची नोटीस बजावली.\n\n` +
         `महाराष्ट्र गुंठेवारी विकास अधिनियम २००१ (२०२१ सुधारित शासन निर्णय) नुसार ३१ डिसेंबर २०२० पूर्वी झालेले ५०० चौरस मीटर आतील भूखंड अधिकृत कम्पाउंडिंग शुल्क भरून महापालिकेत किंवा प्राधिकरणात नियमित करून घेता येतात.\n\n` +
-        `यासाठी परवानाधारक वास्तुविशारदाकडून (Architect) लेआउट व मोजणी नकाशा मंजूर करून घ्या आणि सक्षम प्राधिकरणाकडे (मनपा/नगरपरिषद/PMDRA/CIDCO) आवश्यक कागदपत्रांसह अधिकृत नियमितीकरण दाखल्यासाठी अर्ज करा.\n\n` +
+        `यासाठी परवानाधारक वास्तुविशारदाकडून (Architect) लेआउट व मोजणी नकाशा मंजूर करून घ्या आणि सक्षम प्राधिकरणाकडे (मनपा/नगरपरिषद/PMRDA/CIDCO) आवश्यक कागदपत्रांसह अधिकृत नियमितीकरण दाखल्यासाठी अर्ज करा.\n\n` +
         `दाखला मिळताच तलाठ्याकडे ई-हक्क (e-Haqq) पोर्टलद्वारे अर्ज करून ७/१२ उताऱ्यावर स्वतंत्र मालकीची व बिनशेती (NA) नोंद करून घ्या; काम प्रलंबित ठेवल्यास लोकसेवा हक्क कायद्यान्वये तहसीलदारांकडे प्रथम अपील करा.`;
       formatB = `गुंठेवारी प्लॉट नियमित करताना या ३ महत्त्वाच्या कायदेशीर पायऱ्या त्वरित पूर्ण करा:\n\n` +
         `पायरी १: जागेचे ३० वर्षांचे जुने खरेदीखत, इंडेक्स २ आणि मूळ ७/१२ उतारा काढून ३१ डिसेंबर २०२० पूर्वीची नोंद व ताबा तपासा.\n\n` +
@@ -713,10 +713,10 @@ export default function Tab3VideoStudio({
 
     // 11. भोगवटादार वर्ग २ (Class 2 Land)
     } else if (tLower.includes('वर्ग २') || tLower.includes('वर्ग 2') || tLower.includes('भोगवटादार') || tLower.includes('वतन') || tLower.includes('देवस्थान')) {
-      legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम ३६ व ३६A आणि महसूल व वन विभाग नियमावली';
+      legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम २९(३), ३६ व ३६A आणि कूळकायदा कलम ४३ (नियंत्रित सत्ताप्रकार नियमावली)';
       hook = `भोगवटादार वर्ग २ (Class 2) ची जमीन खरेदी करत असाल तर सावधान! जिल्हाधिकाऱ्यांची परवानगी का लागते?`;
-      formatA = `समजा, तुम्हाला अल्प दरात वर्ग २ (Class 2) ची देवस्थान किंवा वतन जमीन मिळतीय म्हणून तुम्ही साध्या स्टॅम्पवर व्यवहार केला, पण नंतर महसूल विभागाने जमीन जप्त करण्याची नोटीस बजावली.\n\n` +
-        `महाराष्ट्र जमीन महसूल संहिता कलम ३६ व ३६A नुसार वर्ग २ च्या जमिनी या नियंत्रित सत्ताप्रकारात (Restricted Tenure) मोडतात; जिल्हाधिकाऱ्यांच्या (Collector) पूर्वपरवानगीशिवाय केलेली खरेदी बेकायदेशीर ठरते.\n\n` +
+      formatA = `समजा, तुम्हाला अल्प दरात वर्ग २ (Class 2) ची देवस्थान, वतन किंवा नियंत्रित सत्ताप्रकारातील जमीन मिळतीय म्हणून तुम्ही परस्पर व्यवहार केला, पण नंतर महसूल विभागाने व्यवहार रद्द करून जमीन सरकारजमा करण्याची नोटीस बजावली.\n\n` +
+        `महाराष्ट्र जमीन महसूल संहिता कलम २९(३), ३६/३६A आणि कूळकायदा कलम ४३ नुसार वर्ग २ च्या जमिनी या नियंत्रित सत्ताप्रकारात (Restricted Tenure) मोडतात; जिल्हाधिकाऱ्यांच्या (Collector) पूर्वपरवानगीशिवाय केलेली खरेदी बेकायदेशीर ठरते.\n\n` +
         `शासकीय नियमांनुसार शासनाचा विहित नजराणा (Nazarana) आणि अनर्जित रक्कम (Unearned Income) भरून जमीन वर्ग १ मध्ये रूपांतरित करून घेणे अनिवार्य असते.\n\n` +
         `परवानगी न घेता खरेदीखत झाल्यास शासन जमीन सरकारजमा (Confiscate) करू शकते; म्हणूनच आधी वर्ग १ रूपांतरण तपासूनच व्यवहार करा.`;
       formatB = `वर्ग २ जमीन खरेदी करताना घ्यावयाची ३ कायदेशीर काळजी:\n\n` +
@@ -726,7 +726,7 @@ export default function Tab3VideoStudio({
       visualPromptCue = 'Collector Office Permission Order for Class 2 land transfer, Satbara Extract showing Bhogvatadar Varg 2, Government Treasury Challan';
       verificationInfo = {
         applicableLaw: 'Maharashtra Land Revenue Code 1966',
-        sections: 'Sections 36 & 36A (Restricted Tenure Land Transfers)',
+        sections: 'MLRC Sections 29(3), 36, 36A & BTAL Act Sec 43 (Restricted Tenure)',
         citation: 'Revenue & Forest Department GR on Class 2 Regularization',
         isCompliant: true
       };
@@ -743,7 +743,7 @@ export default function Tab3VideoStudio({
     } else if (tLower.includes('अकृषिक') || tLower.includes('na') || tLower.includes('deemed na') || tLower.includes('बिनशेती') || tLower.includes('दंड')) {
       legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम ४२, ४४ व ४५ (अनधिकृत अकृषिक दंड)';
       hook = `शेतजमीन अकृषिक (NA) न करता घर, फार्महाऊस किंवा गोदाम बांधले तर महसूल विभाग कोणती दंडात्मक कारवाई करू शकतो?`;
-      formatA = `समजा, शेतजमिनीवर अकृषिक (NA) परवानगी न घेताच घर, फार्महाऊस किंवा गोदाम बांधले आणि महसूल विभागाने जमिनीच्या मूल्याच्या ४० पट दंडाची नोटीस बजावली.\n\n` +
+      formatA = `समजा, शेतजमिनीवर अकृषिक (NA) परवानगी न घेताच घर, फार्महाऊस किंवा गोदाम बांधले आणि महसूल विभागाने अकृषिक कराच्या ४० पट दंडाची व बांधकाम निष्कासनाची नोटीस बजावली.\n\n` +
         `महाराष्ट्र जमीन महसूल संहिता कलम ४२ व ४४ नुसार शेतजमिनीचा बिगरशेती वापर करण्यापूर्वी सक्षम प्राधिकरणाची पूर्वपरवानगी घेणे कायद्याने अनिवार्य आहे.\n\n` +
         `विनापरवानगी वापर केल्यास कलम ४५ अन्वये जमिनीच्या वार्षिक महसुलाच्या ४० पट दंड आणि बांधकाम पाडण्याचे आदेश दिले जाऊ शकतात.\n\n` +
         `जर क्षेत्र विकास आराखड्यात (Development Plan) समाविष्ट असेल, तर 'डीम्ड एनए' (Deemed NA) नियमावलीनुसार रूपांतरण कर भरून नियमितीकरण करून घेता येते.`;
@@ -772,7 +772,7 @@ export default function Tab3VideoStudio({
       legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम १४९ व १५० आणि ई-हक्क नियमावली';
       hook = `बँकेचे शेती किंवा गृहकर्ज पूर्ण फिटले, पण ७/१२ वरील इतर हक्कातील बोजा अजूनही हटलेला नाही? हा एक अर्ज करा, बोजा लगेच कमी होईल!`;
       formatA = `समजा, तुम्ही बँकेचे संपूर्ण कर्ज वेळेत फेडले, तरी तलाठी दप्तरी आपोआप नोंद होत नाही आणि इतर हक्कातील बोजा कायम राहिल्याने जमीन विकताना किंवा वारस नोंद करताना मोठी कायदेशीर अडचण येते.\n\n` +
-        `महाराष्ट्र जमीन महसूल संहिता कलम १४९ व १५० नुसार बँकेकडून मिळणारे मूळ 'ना-हरकत प्रमाणपत्र' (NOC) आणि विहित नमुन्यातील फॉर्म १६/२२ घेऊन ई-हक्क (e-Haqq) पोर्टलवर बोजा कमी करण्यासाठी ऑनलाईन अर्ज दाखल करा.\n\n` +
+        `महाराष्ट्र जमीन महसूल संहिता कलम १४९ व १५० नुसार बँकेकडून मिळणारे मूळ 'ना-हरकत प्रमाणपत्र' (NOC), कर्ज मुक्ती पत्र व रिलीज डीड घेऊन ई-हक्क (e-Haqq) पोर्टलवर बोजा कमी करण्यासाठी ऑनलाईन अर्ज दाखल करा.\n\n` +
         `मूळ कागदपत्रांची प्रत तलाठ्याकडे जमा केल्यानंतर तलाठ्याला १५ दिवसांच्या आत फेरफार नोंद घालून बोजा कमी करणे कायद्याने बंधनकारक आहे.\n\n` +
         `तलाठ्याने मुदतीत नोंद न दिल्यास थेट लोकसेवा हक्क कायद्यान्वये तहसीलदारांकडे प्रथम अपील दाखल करून त्वरित आदेश मिळवा.`;
       formatB = `७/१२ वरून बोजा हटवण्याची अधिकृत ३ टप्प्यांची पद्धत:\n\n` +
@@ -853,7 +853,7 @@ export default function Tab3VideoStudio({
 
     // 16. चेक बाउन्स (Cheque Bounce)
     } else if (tLower.includes('चेक') || tLower.includes('cheque') || tLower.includes('बाउन्स') || tLower.includes('138')) {
-      legalSection = 'निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट १८८१ कलम १३८ व भारतीय न्याय संहिता (BNS 2023)';
+      legalSection = 'निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट १८८१ कलम १३८, १४२ व BNSS २०२३ फौजदारी प्रक्रिया';
       hook = `कोणाला उसने किंवा व्यवसायात दिलेले पैसे परत मिळवण्यासाठी घेतलेला चेक बँकेत बाउन्स झाला? या ३० दिवसांच्या मुदतीत हे पाऊल उचला!`;
       formatA = `समजा, समोरच्या व्यक्तीने दिलेला चेक बँकेत 'अपूरा निधी' (Insufficient Funds) असल्यामुळे बाउन्स झाला आणि बँक मेमो मिळाला, तर वेळ वाया घालवू नका.\n\n` +
         `निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट १८८१ कलम १३८ नुसार बँक मेमो मिळाल्यापासून ३० दिवसांच्या आत वकिलामार्फत १५ दिवसांची कायदेशीर नोटीस पाठवणे बंधनकारक आहे.\n\n` +
@@ -865,7 +865,7 @@ export default function Tab3VideoStudio({
         `पायरी ३: नोटीस मुदत संपताच पुढील ३० दिवसांच्या आत न्यायदंडाधिकारी न्यायालयात फौजदारी तक्रार दाखल करा.`;
       visualPromptCue = 'Dishonored bank cheque with Insufficient Funds memo, Legal Demand Notice, and Court Summons';
       verificationInfo = {
-        applicableLaw: 'Negotiable Instruments Act 1881 & BNS 2023',
+        applicableLaw: 'Negotiable Instruments Act 1881 & BNSS 2023',
         sections: 'Section 138 (Dishonour of Cheque) & Section 142',
         citation: 'Supreme Court Guidelines on Cheque Bounce Cases',
         isCompliant: true
@@ -965,6 +965,9 @@ export default function Tab3VideoStudio({
     setTimeout(() => setCopiedField(null), 2500);
   };
 
+  const VOICE_SPEED_MAP = { slow: 0.95, normal: 1.10, fast: 1.20 };
+  const getVoiceSpeedMultiplier = () => VOICE_SPEED_MAP[voiceSpeed] || 1.10;
+
   const handlePreviewVoice = async () => {
     if (isPreviewPlaying) {
       stopMarathiSpeech();
@@ -976,8 +979,7 @@ export default function Tab3VideoStudio({
     }
 
     setIsPreviewPlaying(true);
-    const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
-    const chosenSpeed = speedMap[voiceSpeed] || 1.05;
+    const chosenSpeed = getVoiceSpeedMultiplier();
     const sample = `प्लॉट खरेदी करताना हा एक कागद तपासला नाही, तर तुमचे लाखो रुपये अडकू शकतात!`;
 
     try {
@@ -1101,8 +1103,7 @@ export default function Tab3VideoStudio({
         return;
       }
 
-      const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
-      const chosenSpeed = speedMap[voiceSpeed] || 1.05;
+      const chosenSpeed = getVoiceSpeedMultiplier();
 
       const payload = {
         script_text: fullScript,
@@ -1962,12 +1963,12 @@ export default function Tab3VideoStudio({
                           : 'bg-navy-950 text-slate-400 border-navy-800'
                       }`}
                     >
-                      {spd === 'slow' ? '0.95x संथ' : spd === 'normal' ? '1.05x अचूक (Default)' : '1.15x वेगवान'}
+                      {spd === 'slow' ? '0.95x संथ' : spd === 'normal' ? '1.10x अचूक (Default)' : '1.20x वेगवान'}
                     </button>
                   ))}
                 </div>
                 <div className="text-[10px] text-slate-400 mt-2">
-                  कायदेशीर शब्दांच्या अचूक देवनागरी उच्चारणासाठी 1.05x वेग सर्वोत्तम स्पष्टता देतो.
+                  कायदेशीर शब्दांच्या अचूक देवनागरी उच्चारणासाठी 1.10x वेग सर्वोत्तम स्पष्टता देतो.
                 </div>
               </div>
 
@@ -2217,10 +2218,9 @@ export default function Tab3VideoStudio({
                         onPlay={() => {
                           if (renderedMode === 'client_video' && isVoiceSyncActive) {
                             const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
-                            const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
                             speakMarathiScript(`${scriptData.hook}. ${scriptBody}. ${scriptData.callToAction}`, {
                               voice: selectedVoice,
-                              speed: speedMap[voiceSpeed] || 1.05
+                              speed: getVoiceSpeedMultiplier()
                             });
                           }
                         }}
@@ -2258,10 +2258,9 @@ export default function Tab3VideoStudio({
                           } else {
                             setIsVoiceSyncActive(true);
                             const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
-                            const speedMap = { slow: 0.95, normal: 1.05, fast: 1.15 };
                             speakMarathiScript(`${scriptData.hook}. ${scriptBody}. ${scriptData.callToAction}`, {
                               voice: selectedVoice,
-                              speed: speedMap[voiceSpeed] || 1.05,
+                              speed: getVoiceSpeedMultiplier(),
                               onEnd: () => setIsVoiceSyncActive(false)
                             });
                           }
@@ -2305,7 +2304,7 @@ export default function Tab3VideoStudio({
                       title={topicTitle}
                       bgMusicUrl={interactiveBgMusic}
                       voice={selectedVoice}
-                      speed={voiceSpeed === 'slow' ? 0.95 : voiceSpeed === 'fast' ? 1.15 : 1.05}
+                      speed={getVoiceSpeedMultiplier()}
                     />
                     <div className="text-xs font-bold text-white max-w-xs">{topicTitle}</div>
                     <div className="text-[11px] text-emerald-400 mt-1">

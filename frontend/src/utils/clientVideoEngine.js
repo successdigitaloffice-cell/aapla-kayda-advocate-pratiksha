@@ -753,7 +753,7 @@ export function stopMarathiSpeech() {
   } catch (_) {}
 }
 
-export function speakMarathiScript(text, { voice = 'aarohi', speed = 1.05, onEnd, onError } = {}) {
+export function speakMarathiScript(text, { voice = 'aarohi', speed = 1.10, onEnd, onError } = {}) {
   try {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       if (onError) onError('Speech synthesis not supported');
@@ -770,7 +770,7 @@ export function speakMarathiScript(text, { voice = 'aarohi', speed = 1.05, onEnd
 
     if (mrVoice) utterance.voice = mrVoice;
     utterance.lang = mrVoice?.lang || 'mr-IN';
-    utterance.rate = Math.min(1.4, Math.max(0.75, Number(speed) || 1.0));
+    utterance.rate = Math.min(1.4, Math.max(0.75, Number(speed) || 1.10));
     utterance.pitch = voice === 'manohar' ? 0.85 : 1.08;
 
     utterance.onend = () => {

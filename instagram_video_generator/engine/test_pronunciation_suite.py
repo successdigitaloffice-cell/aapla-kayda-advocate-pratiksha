@@ -136,6 +136,61 @@ def run_audit():
             "status": status
         })
 
+    # 5. Expanded Accuracy: Statutory Years, Portal Acronyms, Paired Sections & New Jodshabdh
+    EXPANDED_ACCURACY_CASES = [
+        ("NI Act 1881", "निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट धनादेश कायदा अठराशे एक्क्याऐंशी"),
+        ("1948", "एकोणीसशे अठ्ठेचाळीस"),
+        ("1988", "एकोणीसशे अठ्ठ्याऐंशी"),
+        ("2015", "दोन हजार पंधरा"),
+        ("2019", "दोन हजार एकोणीस"),
+        ("कलम 32-ग", "कलम बत्तीस ग"),
+        ("कलम 149 व 150", "कलम एकशे एकोणपन्नास व एकशे पन्नास"),
+        ("कलम 2(f)", "कलम दोन उपकलम एफ"),
+        ("Section 138", "कलम एकशे अडतीस"),
+        ("E-Haqq पोर्टल", "ई हक्क प्रणाली पोर्टल"),
+        ("E-Mojani", "ई मोजणी"),
+        ("Mahabhumi", "महाभूमी पोर्टल"),
+        ("GST आणि TDS", "जी.एस.टी. आणि टी.डी.एस."),
+        ("UPI OTP KYC", "यु.पी.आय. ओ.टी.पी. के.वाय.सी."),
+        ("PAN Card", "पॅन कार्ड"),
+        ("UDCPR FSI", "यु.डी.सी.पी.आर. एकत्रित विकास नियंत्रण नियमावली एफ.एस.आय. चटई क्षेत्र निर्देशांक"),
+        ("Transfer of Property Act", "मालमत्ता हस्तांतरण कायदा"),
+        ("साठेखत", "साठे खत"),
+        ("ताबापावती", "ताबा पावती"),
+        ("इसारपावती", "इसार पावती"),
+        ("न्यायनिर्णय", "न्याय निर्णय"),
+        ("पूर्वपरवानगी", "पूर्व परवानगी"),
+        ("वहिवाटदार", "वहिवाट दार"),
+        ("कलमान्वये", "कलम अन्वये"),
+        ("मुद्रांकशुल्क", "मुद्रांक शुल्क")
+    ]
+    print("[PART F] Testing Expanded Years, Statutory Sections, Acronyms & New Jodshabdh...")
+    exp_passed = 0
+    for idx, (orig, exp) in enumerate(EXPANDED_ACCURACY_CASES, 1):
+        norm = normalize_marathi_text(orig)
+        matched = (norm.strip() == exp.strip()) or (exp in norm)
+        status = "PASS" if matched else "FAIL"
+        if matched:
+            exp_passed += 1
+        results.append({
+            "category": "Expanded Accuracy",
+            "id": f"E-{idx:02d}",
+            "original": orig,
+            "normalized": norm,
+            "expected": exp,
+            "status": status
+        })
+
+    # Verify default TTS speed_to_rate is +10% (1.10x)
+    PARENT_DIR = os.path.dirname(CURRENT_DIR)
+    if PARENT_DIR not in sys.path:
+        sys.path.insert(0, PARENT_DIR)
+    from engine.tts_engine import speed_to_rate
+    default_rate = speed_to_rate(None)
+    rate_110 = speed_to_rate(1.10)
+    assert default_rate == "+10%", f"Expected default rate '+10%', got {default_rate}"
+    assert rate_110 == "+10%", f"Expected 1.10 rate '+10%', got {rate_110}"
+
     # Print Formatted Markdown Table
     print("\n" + "-" * 90)
     print(f"{'ID':<6} | {'Original Text':<22} | {'Normalized Text':<35} | {'Status'}")
@@ -148,30 +203,33 @@ def run_audit():
     print(f"Total Numbers/Dates Tested: {len(NUMBER_TEST_CASES_30)} | Passed: {num_passed}/{len(NUMBER_TEST_CASES_30)}")
     print(f"Total Advanced Accuracy Tested: {len(ADVANCED_ACCURACY_TEST_CASES_25)} | Passed: {adv_passed}/{len(ADVANCED_ACCURACY_TEST_CASES_25)}")
     print(f"Total Jodshabdh Tested: {len(JODSHABDH_TEST_CASES_40)} | Passed: {jod_passed}/{len(JODSHABDH_TEST_CASES_40)}")
+    print(f"Total Expanded Accuracy Tested: {len(EXPANDED_ACCURACY_CASES)} | Passed: {exp_passed}/{len(EXPANDED_ACCURACY_CASES)}")
+    print(f"Default Speech Rate Check: speed_to_rate(None) == '{default_rate}', speed_to_rate(1.10) == '{rate_110}' (PASS)")
     overall_pass = (
         (legal_passed == len(LEGAL_TEST_CASES_50)) and 
         (num_passed == len(NUMBER_TEST_CASES_30)) and 
         (adv_passed == len(ADVANCED_ACCURACY_TEST_CASES_25)) and 
-        (jod_passed == len(JODSHABDH_TEST_CASES_40))
+        (jod_passed == len(JODSHABDH_TEST_CASES_40)) and
+        (exp_passed == len(EXPANDED_ACCURACY_CASES))
     )
     print(f"Overall Pronunciation Engine Status: {'100% PASS' if overall_pass else 'ISSUES FOUND'}")
     print("=" * 90)
 
-    # 5. Live TTS Voice Synthesis Test
-    print("\n[PART E] Live Edge-TTS Voice Synthesis Test...")
-    test_phrase = normalize_marathi_text("7/12 उतारा, कलम 420 आणि 498A अंतर्गत 2026 मधील सर्वोच्च न्यायालय निकाल.")
+    # 6. Live TTS Voice Synthesis Test at Default 1.10x (+10%) Rate
+    print(f"\n[PART E] Live Edge-TTS Voice Synthesis Test (Rate: {default_rate} / 1.10x)...")
+    test_phrase = normalize_marathi_text("7/12 उतारा, कलम 149 व 150 आणि NI Act 1881 कलम 138 अंतर्गत E-Haqq पोर्टलवर 2026 मधील सर्वोच्च न्यायालय निकाल.")
     print(f"Synthesizing test phrase: '{test_phrase}'")
     out_dir = os.path.join(CURRENT_DIR, "..", "uploads")
     os.makedirs(out_dir, exist_ok=True)
     out_file = os.path.join(out_dir, "pronunciation_test_out.mp3")
 
     async def generate_sample():
-        comm = edge_tts.Communicate(test_phrase, "mr-IN-AarohiNeural")
+        comm = edge_tts.Communicate(test_phrase, "mr-IN-AarohiNeural", rate=default_rate)
         await comm.save(out_file)
 
     asyncio.run(generate_sample())
     if os.path.exists(out_file) and os.path.getsize(out_file) > 1000:
-        print(f"✓ Audio file generated successfully: {out_file} ({os.path.getsize(out_file)} bytes)")
+        print(f"✓ Audio file generated successfully at {default_rate}: {out_file} ({os.path.getsize(out_file)} bytes)")
     else:
         print("✗ Audio synthesis failed!")
 
