@@ -43,8 +43,11 @@ async function fetchPublicIp() {
 function isPidAlive(pid) {
   if (!pid) return false;
   try {
-    const list = execSync(`tasklist /FI "PID eq ${pid}" /NH`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
-    return list.includes(String(pid));
+    const cmdLine = execSync(
+      `powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}' -ErrorAction SilentlyContinue).CommandLine"`,
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }
+    );
+    return cmdLine.includes('host_tunnel.js');
   } catch (_) {
     return false;
   }
