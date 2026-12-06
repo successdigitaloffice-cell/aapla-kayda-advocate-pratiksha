@@ -10,7 +10,7 @@ import { ALL_COMPLETE_SCRIPTS } from '../data/completeScriptsData';
 // Centralized API Base configuration
 // When hosted on GitHub Pages or custom domain, route API calls to live backend if online,
 // otherwise run 100% autonomously in standalone browser mode (works even when PC is OFF!)
-export const DEFAULT_LIVE_BACKEND_URL = 'https://arc-commodities-clocks-lemon.trycloudflare.com';
+export const DEFAULT_LIVE_BACKEND_URL = 'https://cooler-air-hey-vocals.trycloudflare.com';
 
 export function isHostedStaticEnvironment() {
   if (typeof window === 'undefined') return false;
