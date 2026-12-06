@@ -49,172 +49,11 @@ import {
 import InteractiveCanvasPlayer from './InteractiveCanvasPlayer';
 import { FALLBACK_REELS_HISTORY } from '../data/fallbackData';
 import VideoCreatedCheckbox from './VideoCreatedCheckbox';
+import { matchLegalTopicTemplate } from '../utils/topicScriptMatcher';
 
-// High-Retention 3-Second Scroll-Stopping Viral Hook Generator
+// High-Retention 3-Second Scroll-Stopping Viral Hook Generator (delegates to unified topic matcher)
 const generateTopicHooks = (titleInput, categoryInput) => {
-  const title = (titleInput || '').replace(/[?!।]/g, '').trim();
-  const category = categoryInput || '';
-  const tLower = (title + ' ' + category).toLowerCase();
-
-  // 1. गुंठेवारी
-  if (tLower.includes('गुंठेवारी') || tLower.includes('gunthewari') || tLower.includes('नियमितीकरण')) {
-    return {
-      shock: 'थांबा! १ किंवा २ गुंठे जागेत घर बांधलंय? मनपाची डिमोलिशन नोटीस येण्यापूर्वी हा एक नियम आत्ताच ऐका — अन्यथा लाखोंचे नुकसान होईल!',
-      secret: 'गुंठेवारी नियमितीकरणाचा हा अधिकृत शासन निर्णय वापरून अनधिकृत प्लॉटवर अधिकृत ७/१२ नोंद कशी मिळवायची ते ऐका!',
-      scenario: 'तुम्ही १ किंवा २ गुंठे जागेत घर बांधले आहे आणि पाडकामाची भीती वाटतेय? हा एक अर्ज करा, बांधकाम अधिकृत होईल!'
-    };
-  }
-
-  // 2. कोर्ट मॅरेज व प्रेमविवाह
-  if (tLower.includes('मॅरेज') || tLower.includes('लग्नाची संमती') || tLower.includes('प्रेमविवाह') || tLower.includes('special marriage') || tLower.includes('आंतरजातीय') || tLower.includes('court marriage')) {
-    return {
-      shock: 'सावधान! कोर्ट मॅरेज करताना घरच्यांनी खोट्या अपहरणाची तक्रार किंवा धमकी दिली असेल, तर घाबरू नका — सुप्रीम कोर्टाचा हा निकाल ऐका!',
-      secret: 'पालकांच्या संमतीशिवाय आणि त्रासाविना कायदेशीर कोर्ट मॅरेज करण्याचे तुमचे संविधानात्मक मूलभूत अधिकार ऐका!',
-      scenario: 'घरच्यांचा आंतरजातीय विवाहाला तीव्र विरोध आहे? सुप्रीम कोर्टाच्या लता सिंग निकालानुसार मोफत पोलीस संरक्षण कसे मिळवायचे ते ऐका!'
-    };
-  }
-
-  // 3. लिव्ह-इन रिलेशनशिप
-  if (tLower.includes('लिव्ह-इन') || tLower.includes('लिव्ह इन') || tLower.includes('live-in') || tLower.includes('live in')) {
-    return {
-      shock: 'तुम्ही लिव्ह-इन रिलेशनशिपमध्ये राहताय? मग सावधान! सर्वोच्च न्यायालयाचे हे ३ नियम तुम्हाला माहिती नसतील, तर भविष्यात मोठा कायदेशीर धोका होऊ शकतो!',
-      secret: 'लिव्ह-इनमध्ये राहणाऱ्या महिलांना घरगुती हिंसाचार कायद्यान्वये मासिक पोटगी आणि निवासाचा १००% हक्क मिळवून देणारा नियम ऐका!',
-      scenario: 'दीर्घकाळ एकत्र राहिल्यानंतर मुलाने लग्नास नकार दिला आणि घरातून बाहेर काढले? कोर्टातून अंतरिम संरक्षण कसे मिळवावे?'
-    };
-  }
-
-  // 4. स्त्रीधन व दागिने
-  if (tLower.includes('स्त्रीधन') || tLower.includes('stridhan') || tLower.includes('दागिने') || tLower.includes('हुंडा') || tLower.includes('घटस्फोट पोटगी')) {
-    return {
-      shock: 'लग्नात मिळालेले १ तोळाही सोनं सासरचे हडपू शकत नाहीत! सुप्रीम कोर्टाचा निकाल ऐका, स्त्रीधनाचा एक-एक दागिना परत मिळवण्याचा १००% कायदेशीर मार्ग!',
-      secret: 'सासरच्यांवर फौजदारी गुन्हा दाखल करून स्वतःचे सर्व दागिने सुरक्षित परत मिळवण्याचा सर्वोच्च न्यायालयाचा प्रतिभा राणी निकाल ऐका!',
-      scenario: 'घटस्फोट किंवा वादाच्या वेळी सासरच्यांनी लग्नाचे सर्व दागिने स्वतःकडे डांबून ठेवलेत? हे स्त्रीधन तात्काळ कसे परत घ्यायचे?'
-    };
-  }
-
-  // 5. शेती वहिवाट रस्ता
-  if (tLower.includes('रस्ता') || tLower.includes('वहिवाट') || tLower.includes('पांदण') || tLower.includes('मामलतदार') || tLower.includes('शेती रस्ता')) {
-    return {
-      shock: 'शेतात ट्रॅक्टर नेण्याचा वहिवाटीचा रस्ता शेजारच्या शेतकऱ्याने मुद्दाम कुंपण घालून बंद केलाय? कोर्टात न जाता मामलेदार कोर्टाच्या कलम ५ नुसार ७ दिवसांत रस्ता मोकळा करा!',
-      secret: 'शेतकऱ्यांना माहिती नसलेला मामलेदार कोर्ट ॲक्ट कलम ५ चा हा अधिकार कोणत्याही वकिलाशिवाय अडवलेला रस्ता कसा उघडतो ते पहा!',
-      scenario: 'शेजारी शेतात जायचा पारंपरिक वहिवाटीचा रस्ता अडवतोय? पोलीस किंवा भांडण न करता तहसीलदारांकडून हा मनाई हुकूम मिळवा!'
-    };
-  }
-
-  // 6. शेतजमीन मोजणी व बांध कोरणे
-  if (tLower.includes('बांध') || tLower.includes('सीमावाद') || tLower.includes('मोजणी') || tLower.includes('भूमी अभिलेख') || tLower.includes('अतिक्रमण')) {
-    return {
-      shock: 'शेजारचा शेतकरी रोज तुमचा बांध कोरून जमिनीत घुसतोय? वाद घालू नका, भूमी अभिलेख ई-मोजणी आणि BNS अन्वये थेट गुन्हा दाखल करून आपली जमीन परत मिळवा!',
-      secret: 'महाराष्ट्र जमीन महसूल संहिता कलम १३८ चा वापर करून शेताचा कोरलेला बांध आणि अतिक्रमण कायमचे कसे हटवायचे ते शिका!',
-      scenario: 'शेजारच्याने रात्रीच्या अंधारात शेताचा दगडी बांध हलवलाय? ई-मोजणी करून शासकीय सर्व्हेअरकडून हद्द कशी निश्चित करावी?'
-    };
-  }
-
-  // 7. तुकडेबंदी कायदा
-  if (tLower.includes('तुकडेबंदी') || tLower.includes('tukdebandi') || tLower.includes('८ब') || tLower.includes('8b')) {
-    return {
-      shock: '१ गुंठा शेतजमीन खरेदी केलीये पण तुकडेबंदीमुळे तलाठी ७/१२ वर नाव लावत नाहीये? हा नवीन शासन निर्णय तलाठ्याला दाखवा, त्वरित फेरफार मंजूर होईल!',
-      secret: 'तुकडेबंदी कलम ८-ब शिथिल करणारा महसूल विभागाचा नवीन जीआर वापरून १ ते ३ गुंठ्यांचा फेरफार कसा करून घ्यायचा ते ऐका!',
-      scenario: 'तुकडेबंदीच्या नावाखाली तलाठी खरेदीदाराचे नाव लावायला टाळाटाळ करतोय? उपविभागीय अधिकाऱ्यांकडे अपील कसे करायचे ते ऐका!'
-    };
-  }
-
-  // 8. जमीन खरेदी ३० वर्षांचा सर्च रिपोर्ट
-  if (tLower.includes('३० वर्ष') || tLower.includes('सर्च रिपोर्ट') || tLower.includes('दस्तऐवज') || tLower.includes('इंडेक्स २') || tLower.includes('खरेदी करताना')) {
-    return {
-      shock: 'थांबा! जमीन खरेदी करताना केवळ ७/१२ पाहून पैसे देण्याची चूक अजिबात करू नका; हा १ कागद तपासला नाही तर आयुष्यभराची कमाई क्षणात बुडेल!',
-      secret: 'दुय्यम निबंधक कार्यालयातील मागील ३० वर्षांचा इंडेक्स २ सर्च रिपोर्ट काढून जमिनीवरील सावकारी बोजा कसा शोधायचा ते शिका!',
-      scenario: 'जमीन किंवा प्लॉट घेताना दलाल सांगतोय म्हणून विश्वास ठेवताय? हे ५ महसुली दस्तऐवज तपासल्याशिवाय १ रुपयाही देऊ नका!'
-    };
-  }
-
-  // 9. कुलमुखत्यारपत्र (POA)
-  if (tLower.includes('कुलमुखत्यार') || tLower.includes('power of attorney') || tLower.includes('poa') || tLower.includes('मुखत्यार')) {
-    return {
-      shock: 'सावधान! बिल्डर किंवा दलाल फक्त पॉवर ऑफ ॲटर्नीवर प्लॉट विकतोय? सुप्रीम कोर्टाने असा व्यवहार १००% बेकायदेशीर ठरवलाय, ही चूक कधीही करू नका!',
-      secret: 'सूरज लॅम्प खटल्यातील सुप्रीम कोर्टाचा निकाल: कुलमुखत्यारपत्राने कधीही मालकी हक्क मिळत नाही, फसवणूक टाळण्याचा मार्ग ऐका!',
-      scenario: 'जमिनीची पॉवर ऑफ ॲटर्नी घेऊन दलालाने परस्पर व्यवहार केलाय? दुय्यम निबंधकांकडे रद्दीकरण दस्त कसा करायचा ते ऐका!'
-    };
-  }
-
-  // 10. पोलीस नोटीस व BNSS 2023 कलम ३५
-  if (tLower.includes('पोलीस') || tLower.includes('अटक') || tLower.includes('bnss') || tLower.includes('bns') || tLower.includes('fir') || tLower.includes('३५')) {
-    return {
-      shock: 'पोलीस ठाण्यातून थेट अटकेची धमकी आलीये? एक सेकंद थांबा! नवीन BNSS कलम ३५ नुसार ७ वर्षांखालील गुन्ह्यात पोलिसांना थेट अटक करण्याचा अधिकारच नाही!',
-      secret: 'नवीन भारतीय नागरिक सुरक्षा संहितेने सामान्य नागरिकांना दिलेले हे ३ गुप्त अधिकार पोलिसांनाही हतबल करतात!',
-      scenario: 'किरकोळ वादातून पोलीस ठाण्यातून फोन आला आणि जेलमध्ये टाकण्याची धमकी दिली? घाबरू नका, हा कायदा पोलिसांना सांगा!'
-    };
-  }
-
-  // 11. भोगवटादार वर्ग २
-  if (tLower.includes('वर्ग २') || tLower.includes('वर्ग 2') || tLower.includes('भोगवटादार') || tLower.includes('वतन') || tLower.includes('देवस्थान')) {
-    return {
-      shock: 'थांबा! ७/१२ उताऱ्यावर भोगवटादार वर्ग २ किंवा वतन जमीन असा शेरा असेल, तर जिल्हाधिकारी परवानगीशिवाय केलेला व्यवहार शून्य ठरेल!',
-      secret: 'शासनाचा विहित नजराणा भरून वर्ग २ ची जमीन वर्ग १ मध्ये कशी रूपांतरित करायची ते अधिकृत शासन निर्णयानुसार ऐका!',
-      scenario: 'अल्प दरात देवस्थान किंवा वतन जमीन खरेदी करताय? महसूल विभागाने जमीन जप्त करू नये म्हणून ही खबरदारी घ्या!'
-    };
-  }
-
-  // 12. अकृषिक NA परवानगी
-  if (tLower.includes('अकृषिक') || tLower.includes('na') || tLower.includes('deemed na') || tLower.includes('बिनशेती')) {
-    return {
-      shock: 'प्लॉट NA करण्यासाठी वर्षानुवर्षे खेटे मारताय? महसूल विभागाच्या डीम्ड एनए नियमांनुसार आता घरबसल्या अधिकृत बिनशेती आदेश मिळवा!',
-      secret: 'शेतजमिनीचा बिगरशेती वापर करताना ४० पट महसूल दंड टाळण्याचा आणि डीम्ड एनए सनद मिळवण्याचा अधिकृत नियम!',
-      scenario: 'शेतजमिनीत फार्महाऊस किंवा गोदाम बांधले आणि महसूल विभागाने दंडाची नोटीस पाठवली? नियमितीकरण कसे करावे?'
-    };
-  }
-
-  // 13. बोजा कमी करणे
-  if (tLower.includes('बोजा') || tLower.includes('कर्ज') || tLower.includes('boja') || tLower.includes('noc')) {
-    return {
-      shock: 'बँकेचे कर्ज फिटूनही ७/१२ वर अजून बँकेचेच नाव दिसतेय? तलाठ्याच्या मागे न लागता ई-हक्क पोर्टलवरून अवघ्या ४८ तासांत बोजा कसा हटवायचा ते ऐका!',
-      secret: 'बँक एनओसी आणि फॉर्म १६ वापरून घरबसल्या मोबाईलवरून ७/१२ वरील बोजा शून्य करण्याचा सोपा महसुली मार्ग!',
-      scenario: 'पीक कर्ज पूर्ण फेडूनही तलाठी बोजा हटवत नाहीये? लोकसेवा हक्क कायद्यान्वये तहसीलदारांकडे तक्रार कशी करायची ते ऐका!'
-    };
-  }
-
-  // 14. ७/१२ फेरफार नोंद
-  if (tLower.includes('फेरफार') || tLower.includes('७/१२') || tLower.includes('7/12') || tLower.includes('तलाठी') || tLower.includes('satbara')) {
-    return {
-      shock: 'खरेदीखत करूनही तलाठी महिनोनमहिने फेरफार नोंद प्रमाणित करत नाहीये? महसूल संहिता कलम १५० अन्वये तलाठ्यावर कायदेशीर कारवाई कशी करायची ते ऐका!',
-      secret: 'ई-हक्क प्रणालीवरून फेरफार नोंदीची कायदेशीर मुदत आणि तलाठ्याने काम न केल्यास तहसीलदारांकडे अपील करण्याचा नियम!',
-      scenario: 'खरेदीखत झाले पण तलाठी फेरफार नोंद टाळतोय? महाराष्ट्र जमीन महसूल संहिता कलम १५० नुसार तुमचे हक्क काय आहेत?'
-    };
-  }
-
-  // 15. वारस हक्क व मुलीचा वाटा
-  if (tLower.includes('वारस') || tLower.includes('मुलगी') || tLower.includes('बहीण') || tLower.includes('वडिलोपार्जित') || tLower.includes('वाटप')) {
-    return {
-      shock: 'भाऊ शेतात वाटा द्यायला नकार देतोय? सुप्रीम कोर्टाचा विनीता शर्मा निकाल सांगतो, वडिलांच्या संपत्तीत मुलींचा जन्मसिद्ध समान हक्क कोणीही हिरावू शकत नाही!',
-      secret: 'वडिलोपार्जित शेतजमिनीत आणि घरावर मुलींचे नाव ७/१२ वर चढवण्याची सोपी कायदेशीर पद्धत ऐका!',
-      scenario: 'लग्न २००५ पूर्वी झाले म्हणून बहिणीला शेतीत वाटा नाकारला जातोय? सुप्रीम कोर्टाचा हा ऐतिहासिक निकाल भावांना दाखवा!'
-    };
-  }
-
-  // 16. चेक बाउन्स
-  if (tLower.includes('चेक') || tLower.includes('cheque') || tLower.includes('बाउन्स') || tLower.includes('138')) {
-    return {
-      shock: 'धनादेश बाऊन्स झाला आणि समोरचा फोन उचलत नाहीये? घाबरू नका, त्याला दुप्पट दंड आणि २ वर्षे तुरुंगवासाची शिक्षा घडवणारी ही एक नोटीस ३० दिवसांत कशी पाठवायची ते ऐका!',
-      secret: 'चेक बाऊन्स झाल्यावर पैसे देणाऱ्याला एका पैशाचीही सूट न देणारा एन.आय. ॲक्ट कलम १३८ चा हा नियम समजून घ्या!',
-      scenario: 'उसनवारीचे किंवा व्यवसायाचे पैसे अडकलेत आणि चेक बाऊन्स झालाय? पुढील ३० दिवसांत ही १ कायदेशीर कृती करा!'
-    };
-  }
-
-  // 17. सायबर गुन्हे व १९३०
-  if (tLower.includes('सायबर') || tLower.includes('cyber') || tLower.includes('1930') || tLower.includes('ओटीपी')) {
-    return {
-      shock: 'बँक खात्यातून किंवा OTP शिवाय अचानक पैसे कापले गेले? पुढच्या ६० मिनिटांत हा नंबर फिरवला नाही तर तुमचे कष्टाचे पैसे कायमचे बुडतील!',
-      secret: 'सायबर फ्रॉड झाल्यानंतर पहिल्या गोल्डन अवरमध्ये १९३० वरून बँक खाते फ्रीझ करून १००% रिफंड मिळवण्याची युक्ती!',
-      scenario: 'एका चुकीच्या लिंकवर क्लिक झाले आणि बँकेतून पैसे उडाले? सायबर सेलमध्ये न जाता मोबाईलवरून त्वरित पैसे कसे परत मिळवायचे?'
-    };
-  }
-
-  // 18. Default Fallback
-  return {
-    shock: `थांबा! जर तुमच्यासमोर '${title}' अशी कायदेशीर अडचण आली असेल, तर कोर्टात हजारो रुपये खर्च करण्यापूर्वी हा अधिकृत कायदा आधी समजून घ्या!`,
-    secret: `'${title}' या विषयावर सामान्य नागरिकांना कायद्याने दिलेले हे ३ अधिकार तुमचे कष्टाचे पैसे आणि वेळ वाचवू शकतात!`,
-    scenario: `समजा, '${title}' या कायदेशीर मुद्द्यावर कोणी तुमची अडवणूक करत असेल, तर सक्षम प्राधिकरणाकडे अशी कायदेशीर दाद मागा!`
-  };
+  return matchLegalTopicTemplate(titleInput, categoryInput).hooks;
 };
 
 export default function Tab3VideoStudio({
@@ -295,7 +134,10 @@ export default function Tab3VideoStudio({
   const [customUrlInput, setCustomUrlInput] = useState(getActiveBackendUrl());
   const [showBackendConfig, setShowBackendConfig] = useState(false);
   const [backendTestStatus, setBackendTestStatus] = useState(null);
+  const [hasManualScriptEdit, setHasManualScriptEdit] = useState(false);
   const livePreviewContainerRef = useRef(null);
+  const activePollTimerRef = useRef(null);
+  const generatedForKeyRef = useRef('');
 
   useEffect(() => {
     const handleBackendReady = (e) => {
@@ -315,6 +157,10 @@ export default function Tab3VideoStudio({
       window.removeEventListener('ak_backend_ready', handleBackendReady);
       unsubscribe();
       stopMarathiSpeech();
+      if (activePollTimerRef.current) {
+        clearInterval(activePollTimerRef.current);
+        activePollTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -361,19 +207,35 @@ export default function Tab3VideoStudio({
     }));
   };
 
-  // Prepopulate if topic was selected from dashboard/trends
+  // Prepopulate & reset cleanly whenever topic changes from Dashboard/Trends
   useEffect(() => {
+    if (activePollTimerRef.current) {
+      clearInterval(activePollTimerRef.current);
+      activePollTimerRef.current = null;
+    }
+    stopMarathiSpeech();
+    setIsGenerating(false);
+    setRenderProgress(0);
+    setRenderError(null);
+    setRenderedVideoUrl(null);
+    setDownloadVideoUrl(null);
+    setInteractiveScenes([]);
+    setIsVoiceSyncActive(false);
+    setHasManualScriptEdit(false);
+
     if (selectedTopic) {
       const title = selectedTopic.topic_name || selectedTopic.title || '';
+      const cat = selectedTopic.category || 'महाराष्ट्र जमीन महसूल';
       setTopicTitle(title);
-      setTopicCategory(selectedTopic.category || 'महाराष्ट्र जमीन महसूल');
-      generateWorkflowScript(selectedTopic, selectedTopic.category);
-      setRenderedVideoUrl(null);
-      setDownloadVideoUrl(null);
+      setTopicCategory(cat);
+      generateWorkflowScript(selectedTopic, cat);
+      setCurrentStep(1);
     } else {
       const defaultTitle = 'गुंठेवारी ३१ डिसेंबर २०२० चा नियम आणि नियमितीकरण शुल्क समजून घ्या!';
+      const defaultCat = 'महाराष्ट्र जमीन महसूल व गुंठेवारी';
       setTopicTitle(defaultTitle);
-      generateWorkflowScript(defaultTitle, 'महाराष्ट्र जमीन महसूल व गुंठेवारी');
+      setTopicCategory(defaultCat);
+      generateWorkflowScript(defaultTitle, defaultCat);
     }
     loadReelsHistory();
   }, [selectedTopic]);
@@ -402,561 +264,36 @@ export default function Tab3VideoStudio({
   };
 
   const generateWorkflowScript = (topicInput, categoryInput) => {
-    let title = typeof topicInput === 'string' ? topicInput : (topicInput?.topic_name || topicInput?.title || '');
-    let category = categoryInput || (typeof topicInput === 'object' ? topicInput?.category : '') || 'महाराष्ट्र जमीन महसूल व गुंठेवारी';
+    const isObj = topicInput && typeof topicInput === 'object';
+    const title = isObj ? (topicInput.topic_name || topicInput.title || '') : (topicInput || '');
+    const category = categoryInput || (isObj ? topicInput.category : '') || 'महाराष्ट्र जमीन महसूल व गुंठेवारी';
 
-    const hooks = generateTopicHooks(title, category);
+    const matched = matchLegalTopicTemplate(topicInput, category);
+    const hooks = matched.hooks || { shock: '', secret: '', scenario: '' };
     setHookVariants(hooks);
     setActiveHookStyle('shock');
 
-    const tLower = (title + ' ' + category).toLowerCase();
-
-    let hook = '';
-    let formatA = '';
-    let formatB = '';
-    let legalSection = '';
-    let visualPromptCue = '';
-    let verificationInfo = {
-      applicableLaw: 'महाराष्ट्र जमीन महसूल संहिता व गुंठेवारी नियम',
-      sections: 'कलम १५० (फेरफार) व शासन निर्णय',
-      citation: 'AIR 2024 SC / Bombay High Court',
-      isCompliant: true
-    };
-    let seoInfo = {
-      googleTrends: [],
-      metaKeywords: [],
-      viralAudioCue: 'Dramatic Legal Disclosure Audio / Fast-Paced Explainer',
-      realLifeScenario: '',
-      searchVolumeSurge: 'Google Trends MH +500% Search Surge'
-    };
-    let hashtagList = '#आपलाकायदा #कायदेशीरसल्ला #Maharashtra #MarathiLaw';
-
-    // 1. गुंठेवारी नियम व खरेदी (Gunthewari)
-    if (tLower.includes('गुंठेवारी') || tLower.includes('gunthewari') || tLower.includes('नियमितीकरण')) {
-      legalSection = 'महाराष्ट्र गुंठेवारी विकास अधिनियम २००१ (सुधारित शासन निर्णय २०२१) कलम ३ व ४';
-      hook = `तुम्ही १ किंवा २ गुंठे अनधिकृत प्लॉटवर घर बांधले आहे? मनपा किंवा नगरपालिकेकडून नोटीस येण्यापूर्वी हा एक गुंठेवारी नियम त्वरित समजून घ्या!`;
-      formatA = `समजा, पुण्याच्या बाणेर किंवा चाकण भागात एका मध्यमवर्गीय कुटुंबाने २ गुंठे प्लॉट साध्या नोटरीवर घेतला आणि घर बांधायला सुरुवात केली, पण मनपाने बांधकाम अनधिकृत ठरवून डिमोलिशनची नोटीस बजावली.\n\n` +
-        `महाराष्ट्र गुंठेवारी विकास अधिनियम २००१ (२०२१ सुधारित शासन निर्णय) नुसार ३१ डिसेंबर २०२० पूर्वी झालेले ५०० चौरस मीटर आतील भूखंड अधिकृत कम्पाउंडिंग शुल्क भरून महापालिकेत किंवा प्राधिकरणात नियमित करून घेता येतात.\n\n` +
-        `यासाठी परवानाधारक वास्तुविशारदाकडून (Architect) लेआउट व मोजणी नकाशा मंजूर करून घ्या आणि सक्षम प्राधिकरणाकडे (मनपा/नगरपरिषद/PMRDA/CIDCO) आवश्यक कागदपत्रांसह अधिकृत नियमितीकरण दाखल्यासाठी अर्ज करा.\n\n` +
-        `दाखला मिळताच तलाठ्याकडे ई-हक्क (e-Haqq) पोर्टलद्वारे अर्ज करून ७/१२ उताऱ्यावर स्वतंत्र मालकीची व बिनशेती (NA) नोंद करून घ्या; काम प्रलंबित ठेवल्यास लोकसेवा हक्क कायद्यान्वये तहसीलदारांकडे प्रथम अपील करा.`;
-      formatB = `गुंठेवारी प्लॉट नियमित करताना या ३ महत्त्वाच्या कायदेशीर पायऱ्या त्वरित पूर्ण करा:\n\n` +
-        `पायरी १: जागेचे ३० वर्षांचे जुने खरेदीखत, इंडेक्स २ आणि मूळ ७/१२ उतारा काढून ३१ डिसेंबर २०२० पूर्वीची नोंद व ताबा तपासा.\n\n` +
-        `पायरी २: सक्षम प्राधिकरणाकडे अधिकृत मोजणी नकाशासह गुंठेवारी शुल्क भरून कायदेशीर नियमितीकरण आदेश (Regularization Certificate) प्राप्त करा.\n\n` +
-        `पायरी ३: दाखल्याच्या आधारे तलाठ्याकडे फेरफार नोंद प्रमाणित करून घ्या; तलाठ्याने अडवल्यास लोकसेवा हक्क कायद्यान्वये उपविभागीय अधिकाऱ्यांकडे (SDO) दाद मागा.`;
-      visualPromptCue = 'Plot layout map with Gunthewari compounding fee receipt, cadastral survey blueprint, and official Municipal Corporation seal';
-      verificationInfo = {
-        applicableLaw: 'Maharashtra Gunthewari Developments Act 2001 & GR 2021',
-        sections: 'Sections 3, 4 & Compounding Guidelines',
-        citation: 'Maharashtra Urban Development Dept GR No. TPS-1821/CR-45',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['gunthewari niyam 2026', '1 guntha plot registry maharashtra', 'gunthewari compounding fee', 'pune gunthewari regularisation'],
-        metaKeywords: ['गुंठेवारी नियमितीकरण', 'महाराष्ट्र जमीन कायदे', 'कायदेशीर सल्ला', 'Reels Viral Legal Guide'],
-        viralAudioCue: 'Dramatic Legal Disclosure Audio / Fast-Paced Cinematic Explainer',
-        realLifeScenario: 'समजा, पुण्याच्या बाणेर किंवा चाकण भागात एका मध्यमवर्गीय कुटुंबाने २ गुंठे प्लॉट साध्या नोटरीवर घेतला आणि घर बांधायला सुरुवात केली, पण मनपाने बांधकाम अनधिकृत ठरवून डिमोलिशनची नोटीस बजावली...',
-        searchVolumeSurge: 'Google Trends MH +520% Search Surge'
-      };
-      hashtagList = '#गुंठेवारी #GunthewariCompounding #LandLaws #Maharashtra #Satbara #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 2. कोर्ट मॅरेज व प्रेमविवाह (Court Marriage & Love Life)
-    } else if (tLower.includes('मॅरेज') || tLower.includes('लग्नाची संमती') || tLower.includes('प्रेमविवाह') || tLower.includes('special marriage') || tLower.includes('आंतरजातीय') || tLower.includes('court marriage')) {
-      legalSection = 'स्पेशल मॅरेज ॲक्ट १९५४ (Special Marriage Act 1954) कलम ४, ५ व सर्वोच्च न्यायालय निकाल (Lata Singh v. State of UP)';
-      hook = `घरच्यांचा प्रेमविवाहाला तीव्र विरोध आहे आणि कोर्ट मॅरेज करायचंय? पालकांच्या संमतीशिवाय विवाह कायदेशीर कसा होतो ते ऐका!`;
-      formatA = `समजा, पुण्यातील राहुल (वय २४) आणि प्रियांका (वय २२) यांनी सज्ञान असताना स्वतःच्या पसंतीने कोर्ट मॅरेज करण्याचे ठरवले, परंतु मुलीच्या घरच्यांनी आंतरजातीय विवाह म्हणून विरोध केला आणि मुलावर थेट अपहरणाची खोटी पोलीस तक्रार दाखल करण्याची धमकी दिली.\n\n` +
-        `भारतीय संविधानाच्या कलम २१ आणि स्पेशल मॅरेज ॲक्ट १९५४ नुसार प्रत्येक सज्ञान नागरिकाला (मुलगा २१ व मुलगी १८ वर्षे पूर्ण) स्वतःच्या मर्जीने जोडीदार निवडण्याचा आणि विवाह करण्याचा मूलभूत अधिकार आहे; यात पालकांच्या संमतीची कोणतीही कायदेशीर गरज नसते.\n\n` +
-        `विवाह नोंदणी अधिकाऱ्यांकडे (Marriage Registrar) ३० दिवसांची नोटीस देऊन ३ सज्ञान साक्षीदारांच्या उपस्थितीत कायदेशीर विवाह संपन्न होतो आणि अधिकृत मॅरेज सर्टिफिकेट मिळते.\n\n` +
-        `घरच्यांकडून छळ किंवा धमक्या आल्यास सर्वोच्च न्यायालयाच्या ऐतिहासिक 'लता सिंग विरुद्ध उत्तर प्रदेश' निकालानुसार थेट पोलीस अधीक्षक (SP) कार्यालयाकडून कायदेशीर पोलीस संरक्षण (Police Protection) मिळवण्याचा पूर्ण अधिकार आहे.`;
-      formatB = `पालकांच्या संमतीशिवाय कायदेशीर कोर्ट मॅरेज करण्याच्या ३ पायऱ्या:\n\n` +
-        `पायरी १: मुलगा व मुलगी दोघांचे वय पुरावे (१०वी बोर्ड सर्टिफिकेट/पासपोर्ट), आधार कार्ड व पासपोर्ट फोटो तयार ठेवा.\n\n` +
-        `पायरी २: ज्या जिल्ह्यात किमान ३० दिवस वास्तव्य आहे तेथील विवाह नोंदणी कार्यालयात (Sub-Registrar of Marriages) रीतसर नोटीस नोंदवा.\n\n` +
-        `पायरी ३: नोटीस मुदतीनंतर ३ साक्षीदारांसह हजर राहून विवाह नोंदणी करा; धोका असल्यास स्थानिक पोलीस ठाण्यात संरक्षण अर्ज द्या.`;
-      visualPromptCue = 'Special Marriage Act 1954 Official Gazette, Marriage Registration Certificate with Court Seal, and Article 21 Constitution Book';
-      verificationInfo = {
-        applicableLaw: 'Special Marriage Act 1954 & Constitution of India Article 21',
-        sections: 'Sections 4, 5, 7 & 13 (Marriage Certificate)',
-        citation: 'Supreme Court: Lata Singh v. State of UP (AIR 2006 SC 2522)',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['court marriage process maharashtra without parents', 'special marriage act rules in marathi', 'police protection for inter caste marriage', 'court marriage documents list pune'],
-        metaKeywords: ['Court Marriage Maharashtra', 'Love Life Legal Rights', 'Special Marriage Act 1954', 'कायदेशीर सल्ला', 'Lata Singh Judgement'],
-        viralAudioCue: 'Inspiring & Bold Legal Voiceover Audio / High Virality Emotional Hook',
-        realLifeScenario: 'समजा, पुण्यातील राहुल (वय २४) आणि प्रियांका (वय २२) यांनी सज्ञान असताना स्वतःच्या पसंतीने कोर्ट मॅरेज करण्याचे ठरवले, परंतु मुलीच्या घरच्यांनी आंतरजातीय विवाह म्हणून विरोध केला आणि मुलावर थेट अपहरणाची खोटी पोलीस तक्रार दाखल करण्याची धमकी दिली...',
-        searchVolumeSurge: 'Google Trends MH +680% Search Surge | Meta Reels High Explore Traffic'
-      };
-      hashtagList = '#कोर्टमॅरेज #CourtMarriage #LoveLifeLaw #SpecialMarriageAct #LataSinghCase #प्रेमविवाह #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 3. लिव्ह-इन रिलेशनशिप कायदेशीर अधिकार (Live-in Relationship Legal Rights)
-    } else if (tLower.includes('लिव्ह-इन') || tLower.includes('लिव्ह इन') || tLower.includes('live-in') || tLower.includes('live in')) {
-      legalSection = 'घरगुती हिंसाचार संरक्षण कायदा २००५ कलम २(f), १२, २० व सर्वोच्च न्यायालय निकाल (D. Velusamy Judgement)';
-      hook = `लिव्ह-इन रिलेशनशिपमध्ये राहणाऱ्या महिलेला लग्नाप्रमाणेच कायदेशीर संरक्षण आणि पोटगीचा हक्क असतो का? सुप्रीम कोर्टाचा नियम ऐका!`;
-      formatA = `समजा, एका तरुणीने सज्ञान असताना आपल्या पार्टनरसोबत ३ वर्षे पुण्यात एकत्र फ्लॅटवर लिव्ह-इन रिलेशनशिपमध्ये संसार केला, परंतु नंतर मुलाने अचानक विवाह करण्यास नकार देऊन तिला घरातून बाहेर काढले आणि आर्थिक सहकार्य पूर्णपणे बंद केले.\n\n` +
-        `सर्वोच्च न्यायालयाच्या डी. वेलुसामी विरुद्ध डी. पचयम्मल आणि इंद्रा शर्मा निकालांनुसार, जर जोडपे दीर्घकाळ एकाच घरात पती-पत्नीसारखे राहिले असेल (Relationship in the nature of marriage), तर महिलेला घरगुती हिंसाचार संरक्षण कायदा २००५ अन्वये संपूर्ण कायदेशीर अधिकार मिळतात.\n\n` +
-        `महिलेवर मानसिक, शारीरिक किंवा आर्थिक अत्याचार झाल्यास ती कलम १२ अन्वये न्यायालयात दाद मागू शकते आणि कलम २० अन्वये मासिक पोटगी (Maintenance) व कलम १९ अन्वये निवासाचा अधिकार मागू शकते.\n\n` +
-        `तसेच अशा नात्यातून जन्मलेल्या अपत्याला हिंदू विवाह कायदा कलम १६ अन्वये वडिलांच्या संपत्तीत १००% कायदेशीर वारसा हक्क मिळतो.`;
-      formatB = `लिव्ह-इन रिलेशनशिपमध्ये कायदेशीर हक्क मिळवण्याच्या ३ पायऱ्या:\n\n` +
-        `पायरी १: एकत्र वास्तव्याचा पुरावा (रेंट ॲग्रीमेंट, बँक जॉइंट स्टेटमेंट्स, फोटो किंवा संदेश) सुरक्षित जमा करा.\n\n` +
-        `पायरी २: अत्याचार किंवा फसवणूक झाल्यास संरक्षण अधिकाऱ्याकडे (Protection Officer) किंवा प्रथमवर्ग न्यायदंडाधिकाऱ्यांकडे DV Act कलम १२ अन्वये अर्ज दाखल करा.\n\n` +
-        `पायरी ३: अंतरिम खर्चासाठी कलम २३ अन्वये तात्काळ पोटगीचा अंतरिम आदेश मिळवा.`;
-      visualPromptCue = 'Domestic Violence Act 2005 Law Book, Supreme Court Guidelines on Live-in Relations, and Legal Rights Protection Document';
-      verificationInfo = {
-        applicableLaw: 'Protection of Women from Domestic Violence Act 2005 & HMA 1955',
-        sections: 'DV Act Sections 2(f), 12, 19, 20 & HMA Section 16',
-        citation: 'Supreme Court: D. Velusamy v. D. Patchaiammal (2010) & Indra Sarma (2013)',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['live in relationship legal rights in india marathi', 'live in partner maintenance under DV act', 'supreme court live in relationship guidelines', 'can live in partner claim maintenance'],
-        metaKeywords: ['Live-in Relationship Law', 'Women Legal Rights', 'Domestic Violence Act', 'कायदेशीर सल्ला', 'Maintenance Law'],
-        viralAudioCue: 'Empowering & Assertive Legal Audio / Dramatic Revelation',
-        realLifeScenario: 'समजा, एका तरुणीने सज्ञान असताना आपल्या पार्टनरसोबत ३ वर्षे पुण्यात एकत्र फ्लॅटवर लिव्ह-इन रिलेशनशिपमध्ये संसार केला, परंतु नंतर मुलाने अचानक विवाह करण्यास नकार देऊन तिला घरातून बाहेर काढले आणि आर्थिक सहकार्य पूर्णपणे बंद केले...',
-        searchVolumeSurge: 'Google Trends MH +460% Search Surge | High Engagement Viral Category'
-      };
-      hashtagList = '#LiveInRelationship #WomenRights #DVAct #कौटुंबिककायदे #LegalRights #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 4. स्त्रीधन व सासरचे वाद (Stridhan & Alimony)
-    } else if (tLower.includes('स्त्रीधन') || tLower.includes('stridhan') || tLower.includes('दागिने') || tLower.includes('हुंडा') || tLower.includes('घटस्फोट पोटगी')) {
-      legalSection = 'हिंदू विवाह कायदा १९५५ कलम २७, घरगुती हिंसाचार कायदा कलम १९(८) व सर्वोच्च न्यायालय (प्रतिभा राणी निकाल)';
-      hook = `लग्नात मिळालेले दागिने, रोख रक्कम आणि भेटवस्तू सासरच्यांनी स्वतःकडे ठेवून घेतल्या? हे तुमचे स्त्रीधन कसे परत मिळवायचे ते ऐका!`;
-      formatA = `समजा, नाशिकच्या एका तरुणीचा विवाहानंतर सासरच्यांशी मतभेद झाले आणि तिला घरातून हाकलून देण्यात आले, मात्र लग्नात माहेरून मिळालेले २५ तोळे सोन्याचे दागिने आणि चांदीचे भांडे सासरच्यांनी स्वतःच्या लॉकरमध्ये ठेवून देण्यास नकार दिला.\n\n` +
-        `सर्वोच्च न्यायालयाच्या प्रतिभा राणी विरुद्ध सुरज कुमार या ऐतिहासिक निकालानुसार लग्नाच्या वेळी किंवा नंतर वधूला मिळालेले सर्व दागिने, कपडे व मालमत्ता हे तिचे 'स्त्रीधन' (Stridhan) असते आणि त्यावर केवळ तिचाच १००% निरंकुश मालकी हक्क असतो; पती किंवा सासू-सासऱ्यांचा त्यावर काडीचाही अधिकार नसतो.\n\n` +
-        `स्त्रीधन परत न दिल्यास भारतीय न्याय संहिता (BNS 2023) कलम ३१६ अन्वये गुन्हेगारी विश्वासघाताचा (Criminal Breach of Trust) गंभीर फौजदारी गुन्हा दाखल होतो.\n\n` +
-        `कौटुंबिक न्यायालयात हिंदू विवाह कायदा कलम २७ अन्वये किंवा घरगुती हिंसाचार कायद्याच्या कलम १९(८) अन्वये अर्ज करून पोलीस संरक्षणात सर्व स्त्रीधन सासरच्यांकडून तात्काळ जप्त करून परत मिळवता येते.`;
-      formatB = `सासरच्यांकडून स्त्रीधन परत मिळवण्याच्या ३ कायदेशीर पायऱ्या:\n\n` +
-        `पायरी १: लग्नात मिळालेल्या सर्व सोन्या-चांदीच्या दागिन्यांची बिले, लग्नाचे फोटो व दागिन्यांची अधिकृत यादी तयार करा.\n\n` +
-        `पायरी २: वकिलामार्फत सासरच्यांना १५ दिवसांची कायदेशीर नोटीस पाठवून सर्व स्त्रीधन जसेच्या तसे परत करण्याची मागणी करा.\n\n` +
-        `पायरी ३: नोटीस मिळूनही दागिने न दिल्यास DV Act कलम १९(८) आणि BNS कलम ३१६ अंतर्गत पोलीस ठाण्यात रीतसर गुन्हा नोंदवा.`;
-      visualPromptCue = 'Stridhan gold jewelry inventory list with bills, Supreme Court Pratibha Rani Judgment, and Court Order for asset recovery';
-      verificationInfo = {
-        applicableLaw: 'Hindu Marriage Act 1955, DV Act 2005 & Bharatiya Nyaya Sanhita 2023',
-        sections: 'HMA Section 27, DV Act Section 19(8) & BNS Section 316',
-        citation: 'Supreme Court: Pratibha Rani v. Suraj Kumar (AIR 1985 SC 628)',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['stridhan rights after divorce in marathi', 'stridhan recovery under DV act procedure', 'supreme court pratibha rani case stridhan', 'sasarche lok dagine det nahit kay karave'],
-        metaKeywords: ['स्त्रीधन कायदेशीर हक्क', 'Stridhan Law India', 'कायदेशीर सल्ला', 'Gold Recovery Law', 'Women Legal Awareness'],
-        viralAudioCue: 'Authoritative Legal Tone / High Authority Audio Track',
-        realLifeScenario: 'समजा, नाशिकच्या एका तरुणीचा विवाहानंतर सासरच्यांशी मतभेद झाले आणि तिला घरातून हाकलून देण्यात आले, मात्र लग्नात माहेरून मिळालेले २५ तोळे सोन्याचे दागिने आणि चांदीचे भांडे सासरच्यांनी स्वतःच्या लॉकरमध्ये ठेवून देण्यास नकार दिला...',
-        searchVolumeSurge: 'Google Trends MH +480% Search Surge'
-      };
-      hashtagList = '#स्त्रीधन #StridhanRecovery #WomenRights #HinduMarriageAct #कायदेशीरसल्ला #आपलाकायदा';
-
-    // 5. शेतातील वहिवाटीचा रस्ता अडवणे (Farm Road Dispute)
-    } else if (tLower.includes('रस्ता') || tLower.includes('वहिवाट') || tLower.includes('पांदण') || tLower.includes('मामलतदार') || tLower.includes('शेती रस्ता')) {
-      legalSection = 'मामलतदार न्यायालये अधिनियम १९०६ कलम ५(२) व महाराष्ट्र जमीन महसूल संहिता १९६६ कलम १४३';
-      hook = `शेतात जायचा पारंपरिक वहिवाटीचा रस्ता शेजारच्या शेतकऱ्याने चर खोदून किंवा काटेरी कुंपण लावून बंद केलाय? भांडण न करता हा अर्ज करा!`;
-      formatA = `समजा, सोलापूरचे शेतकरी बापूराव यांच्या शेतात ट्रॅक्टर आणि बैलगाडी नेण्याचा पारंपरिक बांधावरून जाणारा रस्ता शेजारच्या शेतकऱ्याने मुद्दाम चर खोदून व काटेरी तार लावून अडवला, ज्यामुळे पेरणीचे काम ठप्प झाले.\n\n` +
-        `मामलतदार न्यायालये अधिनियम १९०६ च्या कलम ५(२) नुसार तहसीलदार कोर्टात अडवलेला रस्ता तात्काळ मोकळा करण्याचे अधिकार आहेत; रस्ता अडवल्याची तारीख स्पष्ट नमूद करून अर्जासोबत ७/१२ आणि नकाशा जोडावा लागतो.\n\n` +
-        `तहसीलदार मंडळ अधिकारी किंवा नायब तहसीलदारांमार्फत घटनास्थळाचा प्रत्यक्ष पंचनामा करतात आणि अडथळा निर्माण करणाऱ्या व्यक्तीला तात्काळ रस्ता खुला करण्याचा मनाई हुकूम जारी करतात.\n\n` +
-        `तसेच महाराष्ट्र जमीन महसूल संहिता कलम १४३ अन्वये शेतात जाण्यासाठी नवीन नकाशा रस्त्याची मागणीही तहसीलदारांकडे करता येते.`;
-      formatB = `शेतीचा वहिवाटीचा रस्ता मोकळा करून घेण्याच्या ३ पायऱ्या:\n\n` +
-        `पायरी १: तहसीलदार कार्यालयात मामलतदार कोर्ट ॲक्ट कलम ५ अंतर्गत रीतसर दावा अर्ज दाखल करा.\n\n` +
-        `पायरी २: महसूल मंडळ अधिकाऱ्यांकडून शेताचा प्रत्यक्ष स्थळ पंचनामा व वहिवाटीचा अहवाल तयार करून घ्या.\n\n` +
-        `पायरी ३: तहसीलदार आदेशाचे पालन न झाल्यास पोलिसांच्या बंदोबस्तात (Police Aid) प्रत्यक्ष रस्ता मोकळा करून घ्या.`;
-      visualPromptCue = 'Agricultural farm road pathway map with Mamlatdar Court official summons and revenue survey sketch';
-      verificationInfo = {
-        applicableLaw: 'Mamlatdars Courts Act 1906 & MLRC 1966',
-        sections: 'Section 5(2) (Removal of Impediments) & MLRC Section 143',
-        citation: 'Bombay High Court: Bapu Bapurao v. State of Maharashtra & Revenue Circulars',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['mamlatdar court act kalam 5 application format marathi', 'shetat zanyacha rasta adavla kay karave', 'mlrc section 143 rasta arja', 'tahsildar court rasta vivad'],
-        metaKeywords: ['शेती वहिवाट रस्ता', 'मामलतदार कोर्ट कलम ५', 'कायदेशीर सल्ला', 'पांदण रस्ता', 'शेतकरी कायदे'],
-        viralAudioCue: 'Serious Rural Agricultural Theme / Fast-Paced Explainer',
-        realLifeScenario: 'समजा, सोलापूरचे शेतकरी बापूराव यांच्या शेतात ट्रॅक्टर आणि बैलगाडी नेण्याचा पारंपरिक बांधावरून जाणारा रस्ता शेजारच्या शेतकऱ्याने मुद्दाम चर खोदून व काटेरी तार लावून अडवला, ज्यामुळे पेरणीचे काम ठप्प झाले...',
-        searchVolumeSurge: 'Google Trends MH +410% Search Surge'
-      };
-      hashtagList = '#शेतीरस्ता #वहिवाटारस्ता #मामलतदारकोर्ट #MLRC143 #शेतकरी #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 6. शेतजमीन सीमावाद व मोजणी (Boundary & Mojani)
-    } else if (tLower.includes('बांध') || tLower.includes('सीमावाद') || tLower.includes('मोजणी') || tLower.includes('भूमी अभिलेख') || tLower.includes('अतिक्रमण')) {
-      legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम १३२ ते १४२ व भूमी अभिलेख ई-मोजणी नियमावली';
-      hook = `शेताचा मूळ बांध कोरून शेजाऱ्याने तुमची जमीन स्वतःच्या शेतात दाबली आहे? भूमी अभिलेख खात्याकडून अशी शासकीय मोजणी करून घ्या!`;
-      formatA = `समजा, अहमदनगरच्या एका शेतकऱ्याच्या शेजारील व्यक्तीने रात्रीच्या अंधारात शेताचा मूळ दगडी बांध कोरून २ फूट जमीन स्वतःच्या शेतात दाबली आणि सकाळी वाद घालून भांडण उकरून काढले.\n\n` +
-        `महाराष्ट्र जमीन महसूल संहिता १९६६ च्या कलम १३८ अन्वये कोणालाही शेताचा अधिकृत बांध कोरण्याचा किंवा सीमाचिन्ह नष्ट करण्याचा अधिकार नाही; असे केल्यास ते बेकायदेशीर कृत्य ठरते.\n\n` +
-        `यावर उपाय म्हणून महाभूमी ई-मोजणी पोर्टलवर जाऊन उपअधीक्षक भूमी अभिलेख (DySLR) कार्यालयाकडे 'हद्द कायम मोजणी' (क वर्ग किंवा पक्की मोजणी) साठी अर्ज करा.\n\n` +
-        `शासकीय मोजणी अधिकारी (Surveyor) दोन्ही बाजूंच्या ७/१२ व मूळ टिपणानुसार मोजणी करून हद्द निश्चित करतात आणि अतिक्रमण असल्यास तहसीलदार कोर्टातून अतिक्रमण निष्कासनाचे आदेश मिळतात.`;
-      formatB = `शेताचा बांध आणि सीमावाद सोडवण्याच्या ३ कायदेशीर पायऱ्या:\n\n` +
-        `पायरी १: महाभूमी ई-मोजणी पोर्टलवरून चलन भरून उपअधीक्षक भूमी अभिलेख यांच्याकडे हद्द कायम मोजणीसाठी ऑनलाईन अर्ज करा.\n\n` +
-        `पायरी २: मोजणीच्या दिवशी शेजारील खातेदारांना अधिकृत नोटीस देऊन शासकीय सर्व्हेअरकडून हद्द कायम करून पंचनामा करा.\n\n` +
-        `पायरी ३: अधिकृत क वर्ग नकाशात अतिक्रमण दिसल्यास तहसीलदार न्यायालयात कलम १३८ अन्वये अतिक्रमण निष्कासन व पोलीस बंदोबस्त मागा.`;
-      visualPromptCue = 'Cadastral Survey Map with boundary markings, Electronic Total Station ETS land measurement survey, DySLR report';
-      verificationInfo = {
-        applicableLaw: 'Maharashtra Land Revenue Code 1966',
-        sections: 'Sections 132 to 142 (Boundaries and Boundary Marks)',
-        citation: 'Maharashtra Land Records Manual & MLRC Section 138',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['mahabhumi e mojani online application process', 'bandh korla complaint tahsildar', 'kachha pakka mojani marathi rules', 'dyslr boundary demarcation'],
-        metaKeywords: ['शेतजमीन मोजणी', 'बांध कोरणे कायदा', 'भूमी अभिलेख ई-मोजणी', 'कायदेशीर सल्ला', 'शेतकरी हक्क'],
-        viralAudioCue: 'High Energy Documentary Score / Clear Marathi Voiceover',
-        realLifeScenario: 'समजा, अहमदनगरच्या एका शेतकऱ्याच्या शेजारील व्यक्तीने रात्रीच्या अंधारात शेताचा मूळ दगडी बांध कोरून २ फूट जमीन स्वतःच्या शेतात दाबली आणि सकाळी वाद घालून भांडण उकरून काढले...',
-        searchVolumeSurge: 'Google Trends MH +390% Search Surge'
-      };
-      hashtagList = '#शेतजमीनमोजणी #सीमावाद #बांधकोरणे #भूमीअभिलेख #ईमोजणी #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 7. तुकडेबंदी कायदा व फेरफार
-    } else if (tLower.includes('तुकडेबंदी') || tLower.includes('tukdebandi') || tLower.includes('८ब') || tLower.includes('8b')) {
-      legalSection = 'मुंबई तुकडे प्रतिबंध व एकत्रीकरण कायदा १९४७ कलम ८-ब व उच्च न्यायालय निकाल';
-      hook = `शेतजमिनीचा १ ते ३ गुंठे तुकडा खरेदी केलाय, पण तलाठी ७/१२ वर नाव लावायला नकार देतोय? मुंबई उच्च न्यायालयाचा हा महत्त्वाचा निकाल नक्की ऐका!`;
-      formatA = `समजा, साताऱ्याच्या एका शेतकऱ्याने मुलीच्या लग्नासाठी शेतातील २ गुंठे जमीन गावातील एका नागरिकाला खरेदीखत करून दिली, पण तलाठ्यांनी तुकडेबंदी कलम ८-ब चे कारण देऊन ७/१२ वर खरेदीदाराचे नाव लावण्यास स्पष्ट नकार दिला.\n\n` +
-        `मुंबई तुकडे प्रतिबंध व एकत्रीकरण कायदा १९४७ कलम ८-ब नुसार अकृषिक (NA) मंजुरी किंवा सक्षम अधिकाऱ्याचे रेखांकन असल्याशिवाय शेतजमिनीच्या लहान तुकड्यांची स्वतंत्र नोंद घेण्यास मनाई आहे.\n\n` +
-        `जर जमिनीचा तुकडा प्राधिकरणाच्या हद्दीत असेल तर गुंठेवारी अंतर्गत नियमित करून घ्या किंवा शेतजमिनीचे अधिकृत पोटहिस्सा मोजणी (Hissa Mojani) करून घेऊन सहहिस्सेदार म्हणून नोंद करा.\n\n` +
-        `नोंदणीकृत दस्त असताना तलाठ्याने मनमानी नकार दिल्यास महाराष्ट्र जमीन महसूल संहिता कलम १५० व २४७ अन्वये उपविभागीय अधिकाऱ्यांकडे (SDO) ६० दिवसांत अपील दाखल करा.`;
-      formatB = `तुकडेबंदी जागेचा फेरफार मंजूर करण्यासाठी या ३ कायदेशीर पायऱ्या अमलात आणा:\n\n` +
-        `पायरी १: नोंदणीकृत खरेदीखतासोबत उपअधीक्षक भूमी अभिलेख (DySLR) कार्यालयाकडून अधिकृत मोजणी नकाशा व क वर्ग प्रत मिळवा.\n\n` +
-        `पायरी २: ई-हक्क प्रणालीवरून फेरफार नोंदीसाठी ऑनलाईन अर्ज करा आणि महसूल मंडळाधिकाऱ्यांसमोर (Circle Officer) कागदपत्रे सादर करा.\n\n` +
-        `पायरी ३: चुकीचा शेरा मारल्यास थेट उपविभागीय अधिकारी (SDO) यांच्या न्यायालयात कलम २४७ अंतर्गत महसुली अपील दाखल करा.`;
-      visualPromptCue = 'Tukdebandi prevention act official gazette, 1 to 3 guntha agricultural plot survey map with sub-division boundary markings';
-      verificationInfo = {
-        applicableLaw: 'Bombay Prevention of Fragmentation & Consolidation of Holdings Act 1947',
-        sections: 'Sections 7, 8 & 8B (Sub-division restrictions)',
-        citation: 'Bombay High Court Ruling on Section 8B & IGR Circulars',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['tukdebandi kayda marathi latest news', '1 guntha satbara nond high court', 'fragmentation act section 8b circular', 'kharedikhat tukdebandi ferfar'],
-        metaKeywords: ['तुकडेबंदी कायदा', '१ गुंठा फेरफार', 'खरेदीखत नोंद', 'कायदेशीर सल्ला', 'जमीन महसूल'],
-        viralAudioCue: 'Fast Paced Legal Voiceover with Subtitles',
-        realLifeScenario: 'समजा, साताऱ्याच्या एका शेतकऱ्याने मुलीच्या लग्नासाठी शेतातील २ गुंठे जमीन गावातील एका नागरिकाला खरेदीखत करून दिली, पण तलाठ्यांनी तुकडेबंदी कलम ८-ब चे कारण देऊन ७/१२ वर खरेदीदाराचे नाव लावण्यास स्पष्ट नकार दिला...',
-        searchVolumeSurge: 'Google Trends MH +540% Search Surge'
-      };
-      hashtagList = '#तुकडेबंदी #TukdebandiLaw #Satbara #फेरफार #शेतजमीन #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 8. जमीन खरेदी करताना ३० वर्षांची तपासणी (Search Report)
-    } else if (tLower.includes('३० वर्ष') || tLower.includes('सर्च रिपोर्ट') || tLower.includes('दस्तऐवज') || tLower.includes('इंडेक्स २') || tLower.includes('खरेदी करताना')) {
-      legalSection = 'मालमत्ता हस्तांतरण कायदा १८८२ कलम ५४ व नोंदणी कायदा १९०८ कलम १७';
-      hook = `जमीन खरेदी करताना फक्त खरेदीखत करू नका! हे ५ महसुली दस्तऐवज तपासले नाहीत तर तुमची आयुष्यभराची पुंजी हातातून जाईल!`;
-      formatA = `समजा, एका नोकरदार व्यक्तीने रिटायरमेंटच्या पैशातून ५ एकर शेतजमीन खरेदी केली, पण ३० वर्षांचा सर्च रिपोर्ट न काढल्यामुळे जुन्या सावकारी कर्जाचा बोजा आणि मूळ वारसांचा न्यायालयात दावा चालू असल्याचे नंतर समोर आले.\n\n` +
-        `जमीन खरेदी करण्यापूर्वी केवळ विक्रेता सांगतोय म्हणून विश्वास ठेवू नका; दुय्यम निबंधक कार्यालयातून मागील ३० वर्षांचे इंडेक्स २ (Index 2) व सर्च रिपोर्ट काढून टायटल क्लिअर असल्याचे तपासा.\n\n` +
-        `त्याचप्रमाणे जमिनीचा मूळ ७/१२, ई-फेरफार नोंदी (Mutation Register), भोगवटादार वर्ग १ आहे की वर्ग २ आणि स्थानिक वृत्तपत्रात १५ दिवसांची 'जाहीर नोटीस' (Public Notice) देणे कायद्याने आवश्यक असते.\n\n` +
-        `या ५ कागदपत्रांची अचूक तपासणी केली तरच खरेदीखत सुरक्षित राहते आणि भविष्यातील दिवाणी कोर्टाच्या दाव्यांपासून कायमची मुक्ती मिळते.`;
-      formatB = `जमीन खरेदी करताना सुरक्षिततेच्या ५ कायदेशीर पायऱ्या:\n\n` +
-        `पायरी १: दुय्यम निबंधक कार्यालयातून मागील ३० वर्षांचा सर्च रिपोर्ट (Search Report) व इंडेक्स २ काढून घ्या.\n\n` +
-        `पायरी २: ७/१२ वरील सर्व जुने फेरफार तपासून भोगवटादार वर्ग १ (Class 1) असल्याचे खात्री करा.\n\n` +
-        `पायरी ३: वृत्तपत्रात जाहीर नोटीस देऊन कोणाची हरकत नसल्यास वकिलांकडून टायटल क्लिअरन्स सर्टिफिकेट घेऊनच नोंदणी करा.`;
-      visualPromptCue = 'Search Report Index 2 Register Book, Registered Sale Deed with Stamp Duty Receipt, Title Clear Certificate';
-      verificationInfo = {
-        applicableLaw: 'Transfer of Property Act 1882 & Registration Act 1908',
-        sections: 'TPA Section 54 (Sale) & Registration Act Section 17',
-        citation: 'Supreme Court: Suraj Lamp & Title Due Diligence Guidelines',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['jamin kharedi karta kay kalji ghyavi marathi', 'search report index 2 online maharashtra', 'title clear certificate format', 'land purchase checklist marathi'],
-        metaKeywords: ['जमीन खरेदी खबरदारी', 'सर्च रिपोर्ट इंडेक्स २', 'खरेदीखत नियम', 'कायदेशीर सल्ला', 'Property Verification'],
-        viralAudioCue: 'Suspenseful Intro Audio transitioning into Clear Legal Guidance',
-        realLifeScenario: 'समजा, एका नोकरदार व्यक्तीने रिटायरमेंटच्या पैशातून ५ एकर शेतजमीन खरेदी केली, पण ३० वर्षांचा सर्च रिपोर्ट न काढल्यामुळे जुन्या सावकारी कर्जाचा बोजा आणि मूळ वारसांचा न्यायालयात दावा चालू असल्याचे नंतर समोर आले...',
-        searchVolumeSurge: 'Google Trends MH +490% Search Surge'
-      };
-      hashtagList = '#जमीनखरेदी #सर्चरिपोर्ट #इंडेक्स२ #TitleVerification #खरेदीखत #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 9. बनावट कुलमुखत्यारपत्र (Power of Attorney Fraud)
-    } else if (tLower.includes('कुलमुखत्यार') || tLower.includes('power of attorney') || tLower.includes('poa') || tLower.includes('मुखत्यार')) {
-      legalSection = 'कुलमुखत्यारपत्र कायदा १८८२ व सर्वोच्च न्यायालय निकाल (सूरज लॅम्प इंडस्ट्रीज)';
-      hook = `जमिनीचे कुलमुखत्यारपत्र (Power of Attorney) धारक मूळ मालकाच्या संमतीशिवाय परस्पर जमीन विकू शकतो का? सुप्रीम कोर्टाचा नियम ऐका!`;
-      formatA = `समजा, मुंबईत राहणाऱ्या एका व्यक्तीने आपल्या कोकणातील वडिलोपार्जित जमिनीच्या देखभालीसाठी स्थानिक मित्राला कुलमुखत्यारपत्र दिले, पण त्या मित्राने मूळ मालकाला कोणतीही कल्पना न देता ती जमीन तिसऱ्या व्यक्तीला विकून कोट्यवधी रुपये हडपले.\n\n` +
-        `सर्वोच्च न्यायालयाच्या सूरज लॅम्प इंडस्ट्रीज विरुद्ध हरियाणा राज्य (२०११) या ऐतिहासिक निकालानुसार, केवळ कुलमुखत्यारपत्राच्या (POA) आधारे कोणत्याही मालमत्तेची मालकी हस्तांतरित होत नाही किंवा खरेदीखत करता येत नाही.\n\n` +
-        `जर कुलमुखत्यारपत्र नोंदणीकृत नसेल किंवा त्यात स्पष्ट विक्रीचे अधिकार नसतील, तर अशी विक्री कायद्याच्या नजरेत १००% बेकायदेशीर आणि शून्य (Void) ठरते.\n\n` +
-        `अशी फसवणूक झाल्यास दुय्यम निबंधक कार्यालयात त्वरित कुलमुखत्यारपत्र रद्द (Deed of Revocation) नोंदवा आणि दिवाणी न्यायालयात खरेदीखत रद्दबातल करण्याचा दावा दाखल करा.`;
-      formatB = `कुलमुखत्यारपत्र फसवणुकीपासून वाचण्याच्या ३ कायदेशीर पायऱ्या:\n\n` +
-        `पायरी १: कुलमुखत्यारपत्रात केवळ व्यवस्थापनाचे (Management) अधिकार द्या, विक्रीचे (Power to Sell) अधिकार कधीही देऊ नका.\n\n` +
-        `पायरी २: गैरवापर होताच दुय्यम निबंधकांकडे रद्दीकरण दस्त (Cancellation Deed) नोंदवून वृत्तपत्रात नोटीस प्रसिद्ध करा.\n\n` +
-        `पायरी ३: बेकायदेशीर खरेदीखत झाल्यास दिवाणी न्यायालयात रद्दबातल ठरवण्यासाठी तात्काळ स्थगिती आदेश (Stay Order) मिळवा.`;
-      visualPromptCue = 'General Power of Attorney Stamp Paper, Revocation Notice, and Supreme Court Suraj Lamp judgment banner';
-      verificationInfo = {
-        applicableLaw: 'Powers of Attorney Act 1882 & Registration Act 1908',
-        sections: 'POA Act & Registration Act Section 32/33',
-        citation: 'Supreme Court: Suraj Lamp & Industries Pvt Ltd v. State of Haryana (2011)',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['power of attorney property sale supreme court judgement suraj lamp', 'kulmukhtyarpatra radd kase karave', 'can gpa holder sell property in maharashtra'],
-        metaKeywords: ['कुलमुखत्यारपत्र फसवणूक', 'Power of Attorney Law', 'Suraj Lamp Case', 'कायदेशीर सल्ला', 'मालमत्ता सुरक्षा'],
-        viralAudioCue: 'Dramatic Legal Revelation Music Track',
-        realLifeScenario: 'समजा, मुंबईत राहणाऱ्या एका व्यक्तीने आपल्या कोकणातील वडिलोपार्जित जमिनीच्या देखभालीसाठी स्थानिक मित्राला कुलमुखत्यारपत्र दिले, पण त्या मित्राने मूळ मालकाला कोणतीही कल्पना न देता ती जमीन तिसऱ्या व्यक्तीला विकून कोट्यवधी रुपये हडपले...',
-        searchVolumeSurge: 'Google Trends MH +370% Search Surge'
-      };
-      hashtagList = '#कुलमुखत्यारपत्र #PowerOfAttorney #SurajLamp #PropertyFraud #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 10. पोलीस नोटीस व थेट अटक संरक्षण (BNSS 2023)
-    } else if (tLower.includes('पोलीस') || tLower.includes('अटक') || tLower.includes('bnss') || tLower.includes('bns') || tLower.includes('fir') || tLower.includes('३५')) {
-      legalSection = 'भारतीय नागरिक सुरक्षा संहिता २०२३ (BNSS 2023) कलम ३५ व कलम १७५(३)';
-      hook = `पोलीस ठाण्यातून फोन आला की लगेच हजर राहा, नाहीतर अटक करू अशी धमकी मिळतेय? नवीन BNSS २०२३ कायद्यातील तुमचे संरक्षण जाणून घ्या!`;
-      formatA = `समजा, किरकोळ शेजारील वादावरून किंवा खोट्या तक्रारीवरून पोलीस ठाण्यातून फोन आला की "लगेच पोलीस ठाण्यात हजर व्हा, नाहीतर पोलीस पाठवून उचलून आणू आणि जेलमध्ये टाकू".\n\n` +
-        `भारतीय नागरिक सुरक्षा संहिता २०२३ (BNSS 2023) कलम ३५ नुसार ७ वर्षांपेक्षा कमी शिक्षा असलेल्या गुन्ह्यांमध्ये पोलिसांना कोणालाही थेट अटक करता येत नाही; लेखी कायदेशीर नोटीस देणे अनिवार्य आहे.\n\n` +
-        `नोटीस मिळाल्यावर घाबरून न जाता वकिलामार्फत अधिकृत कायदेशीर जबाब नोंदवा आणि अटकेचे कारण लेखी स्वरूपात मागण्याचा नागरिकांना पूर्ण अधिकार आहे.\n\n` +
-        `विनाकारण त्रास दिल्यास पोलीस अधीक्षकांकडे (SP) किंवा सक्षम दंडाधिकाऱ्यांकडे BNSS कलम १७५(३) अन्वये तक्रार दाखल करता येते.`;
-      formatB = `पोलीस कारवाई आणि अटकेपासून संरक्षणाच्या ३ कायदेशीर पायऱ्या:\n\n` +
-        `पायरी १: पोलिसांना अटकेचे कारण आणि BNSS कलम ३५ अन्वये अधिकृत लेखी नोटीस देण्याची लेखी मागणी करा.\n\n` +
-        `पायरी २: नोटीस मिळाल्यानंतर स्वतः एकटे न जाता कायदेशीर सल्लागारांच्या (Advocate) मार्गदर्शनाखाली जबाब नोंदवा.\n\n` +
-        `पायरी ३: बेकायदेशीर अटकेची भीती असल्यास सत्र न्यायालयात अटकपूर्व जामीन (Anticipatory Bail) अर्ज तातडीने दाखल करा.`;
-      visualPromptCue = 'BNSS 2023 Law Book, Section 35 Legal Notice format, Police Station legal rights declaration poster';
-      verificationInfo = {
-        applicableLaw: 'Bharatiya Nagarik Suraksha Sanhita 2023 (BNSS)',
-        sections: 'Section 35 (Arrest procedure & Notice) & Section 175(3)',
-        citation: 'Supreme Court: Arnesh Kumar v. State of Bihar & Satender Antil Guidelines',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['police arrest rules BNSS section 35 marathi', 'can police arrest without warrant in maharashtra', 'bnss kalam 35 notice format marathi'],
-        metaKeywords: ['BNSS 2023 कलम ३५', 'पोलीस अटक नियम', 'नागरिक अधिकार', 'कायदेशीर सल्ला', 'नवीन फौजदारी कायदे'],
-        viralAudioCue: 'Tense Dramatic Audio with Confident Legal Clarification',
-        realLifeScenario: 'समजा, किरकोळ शेजारील वादावरून किंवा खोट्या तक्रारीवरून पोलीस ठाण्यातून फोन आला की "लगेच पोलीस ठाण्यात हजर व्हा, नाहीतर पोलीस पाठवून उचलून आणू आणि जेलमध्ये टाकू"...',
-        searchVolumeSurge: 'Google Trends MH +580% Search Surge'
-      };
-      hashtagList = '#BNSS2023 #PoliceNotice #नागरिकअधिकार #कलम३५ #पोलीसअटक #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 11. भोगवटादार वर्ग २ (Class 2 Land)
-    } else if (tLower.includes('वर्ग २') || tLower.includes('वर्ग 2') || tLower.includes('भोगवटादार') || tLower.includes('वतन') || tLower.includes('देवस्थान')) {
-      legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम २९(३), ३६ व ३६A आणि कूळकायदा कलम ४३ (नियंत्रित सत्ताप्रकार नियमावली)';
-      hook = `भोगवटादार वर्ग २ (Class 2) ची जमीन खरेदी करत असाल तर सावधान! जिल्हाधिकाऱ्यांची परवानगी का लागते?`;
-      formatA = `समजा, तुम्हाला अल्प दरात वर्ग २ (Class 2) ची देवस्थान, वतन किंवा नियंत्रित सत्ताप्रकारातील जमीन मिळतीय म्हणून तुम्ही परस्पर व्यवहार केला, पण नंतर महसूल विभागाने व्यवहार रद्द करून जमीन सरकारजमा करण्याची नोटीस बजावली.\n\n` +
-        `महाराष्ट्र जमीन महसूल संहिता कलम २९(३), ३६/३६A आणि कूळकायदा कलम ४३ नुसार वर्ग २ च्या जमिनी या नियंत्रित सत्ताप्रकारात (Restricted Tenure) मोडतात; जिल्हाधिकाऱ्यांच्या (Collector) पूर्वपरवानगीशिवाय केलेली खरेदी बेकायदेशीर ठरते.\n\n` +
-        `शासकीय नियमांनुसार शासनाचा विहित नजराणा (Nazarana) आणि अनर्जित रक्कम (Unearned Income) भरून जमीन वर्ग १ मध्ये रूपांतरित करून घेणे अनिवार्य असते.\n\n` +
-        `परवानगी न घेता खरेदीखत झाल्यास शासन जमीन सरकारजमा (Confiscate) करू शकते; म्हणूनच आधी वर्ग १ रूपांतरण तपासूनच व्यवहार करा.`;
-      formatB = `वर्ग २ जमीन खरेदी करताना घ्यावयाची ३ कायदेशीर काळजी:\n\n` +
-        `पायरी १: ७/१२ च्या भोगवटादार रकान्यात 'वर्ग २' शेरा असल्यास मूळ वतन किंवा देवस्थान सनद तपासा.\n\n` +
-        `पायरी २: जिल्हाधिकारी कार्यालयाकडून अधिकृत विक्री परवानगी आदेश (Permission Order) प्राप्त करा.\n\n` +
-        `पायरी ३: शासकीय तिजोरीत विहित नजराणा चलन भरून महसूल दफ्तरी वर्ग १ ची नोंद करून घ्या.`;
-      visualPromptCue = 'Collector Office Permission Order for Class 2 land transfer, Satbara Extract showing Bhogvatadar Varg 2, Government Treasury Challan';
-      verificationInfo = {
-        applicableLaw: 'Maharashtra Land Revenue Code 1966',
-        sections: 'MLRC Sections 29(3), 36, 36A & BTAL Act Sec 43 (Restricted Tenure)',
-        citation: 'Revenue & Forest Department GR on Class 2 Regularization',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['bhogvatadar varg 2 land transfer maharashtra niyam', 'collector permission for class 2 land marathi', 'vatan jamin kharedi niyam'],
-        metaKeywords: ['भोगवटादार वर्ग २', 'जिल्हाधिकारी परवानगी', 'वतन जमीन नियम', 'कायदेशीर सल्ला', 'जमीन खरेदी'],
-        viralAudioCue: 'Cautious Informational Legal Track',
-        realLifeScenario: 'समजा, तुम्हाला अल्प दरात वर्ग २ (Class 2) ची देवस्थान किंवा वतन जमीन मिळतीय म्हणून तुम्ही साध्या स्टॅम्पवर व्यवहार केला, पण नंतर महसूल विभागाने जमीन जप्त करण्याची नोटीस बजावली...',
-        searchVolumeSurge: 'Google Trends MH +360% Search Surge'
-      };
-      hashtagList = '#भोगवटादारवर्ग२ #Class2Land #जिल्हाधिकारीपरवानगी #LandRevenue #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 12. अकृषिक (NA) परवानगी व दंड
-    } else if (tLower.includes('अकृषिक') || tLower.includes('na') || tLower.includes('deemed na') || tLower.includes('बिनशेती') || tLower.includes('दंड')) {
-      legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम ४२, ४४ व ४५ (अनधिकृत अकृषिक दंड)';
-      hook = `शेतजमीन अकृषिक (NA) न करता घर, फार्महाऊस किंवा गोदाम बांधले तर महसूल विभाग कोणती दंडात्मक कारवाई करू शकतो?`;
-      formatA = `समजा, शेतजमिनीवर अकृषिक (NA) परवानगी न घेताच घर, फार्महाऊस किंवा गोदाम बांधले आणि महसूल विभागाने अकृषिक कराच्या ४० पट दंडाची व बांधकाम निष्कासनाची नोटीस बजावली.\n\n` +
-        `महाराष्ट्र जमीन महसूल संहिता कलम ४२ व ४४ नुसार शेतजमिनीचा बिगरशेती वापर करण्यापूर्वी सक्षम प्राधिकरणाची पूर्वपरवानगी घेणे कायद्याने अनिवार्य आहे.\n\n` +
-        `विनापरवानगी वापर केल्यास कलम ४५ अन्वये जमिनीच्या वार्षिक महसुलाच्या ४० पट दंड आणि बांधकाम पाडण्याचे आदेश दिले जाऊ शकतात.\n\n` +
-        `जर क्षेत्र विकास आराखड्यात (Development Plan) समाविष्ट असेल, तर 'डीम्ड एनए' (Deemed NA) नियमावलीनुसार रूपांतरण कर भरून नियमितीकरण करून घेता येते.`;
-      formatB = `अकृषिक (NA) दंड टाळण्यासाठी या ३ कायदेशीर पायऱ्या पूर्ण करा:\n\n` +
-        `पायरी १: नगररचना विभाग किंवा सक्षम प्राधिकरणाकडून झोन दाखला (Zone Certificate) मिळवा.\n\n` +
-        `पायरी २: महाभूमी पोर्टलवरून अकृषिक रूपांतरणासाठी ऑनलाईन अर्ज करून रूपांतरण कर भरा.\n\n` +
-        `पायरी ३: सनद प्राप्त करून तलाठ्याकडे ७/१२ वर बिनशेती वापराची नोंद प्रमाणित करून घ्या.`;
-      visualPromptCue = 'Deemed NA Sanad Certificate, Municipal Town Planning Layout, MLRC Section 45 Penalty Notice';
-      verificationInfo = {
-        applicableLaw: 'Maharashtra Land Revenue Code 1966',
-        sections: 'Sections 42 to 45 (Non-Agricultural Permissions & Penalties)',
-        citation: 'Maharashtra Deemed NA Policy & Revenue Department Circulars',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['deemed na maharashtra niyam 2026', 'mlrc section 42 45 na penalty marathi', 'shetjamin binseti kashi karavi'],
-        metaKeywords: ['अकृषिक परवानगी NA', 'डीम्ड एनए नियम', 'बिनशेती जमीन', 'कायदेशीर सल्ला', 'जमीन कायदे'],
-        viralAudioCue: 'Fast Informative Legal Background Music',
-        realLifeScenario: 'समजा, शेतजमिनीवर अकृषिक (NA) परवानगी न घेताच घर, फार्महाऊस किंवा गोदाम बांधले आणि महसूल विभागाने जमिनीच्या मूल्याच्या ४० पट दंडाची नोटीस बजावली...',
-        searchVolumeSurge: 'Google Trends MH +380% Search Surge'
-      };
-      hashtagList = '#अकृषिकपरवानगी #DeemedNA #बिनशेती #MLRC42 #महसूलनियम #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 13. बोजा कमी करणे (Bank Loan Removal)
-    } else if (tLower.includes('बोजा') || tLower.includes('कर्ज') || tLower.includes('boja') || tLower.includes('noc')) {
-      legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम १४९ व १५० आणि ई-हक्क नियमावली';
-      hook = `बँकेचे शेती किंवा गृहकर्ज पूर्ण फिटले, पण ७/१२ वरील इतर हक्कातील बोजा अजूनही हटलेला नाही? हा एक अर्ज करा, बोजा लगेच कमी होईल!`;
-      formatA = `समजा, तुम्ही बँकेचे संपूर्ण कर्ज वेळेत फेडले, तरी तलाठी दप्तरी आपोआप नोंद होत नाही आणि इतर हक्कातील बोजा कायम राहिल्याने जमीन विकताना किंवा वारस नोंद करताना मोठी कायदेशीर अडचण येते.\n\n` +
-        `महाराष्ट्र जमीन महसूल संहिता कलम १४९ व १५० नुसार बँकेकडून मिळणारे मूळ 'ना-हरकत प्रमाणपत्र' (NOC), कर्ज मुक्ती पत्र व रिलीज डीड घेऊन ई-हक्क (e-Haqq) पोर्टलवर बोजा कमी करण्यासाठी ऑनलाईन अर्ज दाखल करा.\n\n` +
-        `मूळ कागदपत्रांची प्रत तलाठ्याकडे जमा केल्यानंतर तलाठ्याला १५ दिवसांच्या आत फेरफार नोंद घालून बोजा कमी करणे कायद्याने बंधनकारक आहे.\n\n` +
-        `तलाठ्याने मुदतीत नोंद न दिल्यास थेट लोकसेवा हक्क कायद्यान्वये तहसीलदारांकडे प्रथम अपील दाखल करून त्वरित आदेश मिळवा.`;
-      formatB = `७/१२ वरून बोजा हटवण्याची अधिकृत ३ टप्प्यांची पद्धत:\n\n` +
-        `पायरी १: बँकेतून संपूर्ण कर्ज निल (No Dues Certificate) झाल्याचे प्रमाणपत्र व तलाठ्याच्या नावे असलेले बँक रिलीज लेटर घ्या.\n\n` +
-        `पायरी २: महाभूमी ई-हक्क पोर्टलवर जाऊन 'बोजा कमी करणे' हा पर्याय निवडून अर्ज करा व पोहोच पावती डाऊनलोड करा.\n\n` +
-        `पायरी ३: तलाठ्याकडून १५ दिवसांत कच्चा फेरफार व मंजुरी मिळवा; विलंब झाल्यास तहसीलदारांकडे लोकसेवा हक्क कायद्यान्वये तक्रार नोंदवा.`;
-      visualPromptCue = 'Satbara 7/12 document with Bank Loan encumbrance removal stamp, Bank No Objection Certificate NOC, and e-Haqq receipt';
-      verificationInfo = {
-        applicableLaw: 'Maharashtra Land Revenue Code 1966 & RTS Act 2015',
-        sections: 'Sections 149 & 150 (Mutation Procedure)',
-        citation: 'e-Haqq Mahabhumi Directives & RTS Mandate',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['satbara boja kami karne online maharashtra', 'bank noc boja kami arja format', 'e haqq boja kami karne talathi'],
-        metaKeywords: ['७/१२ बोजा कमी करणे', 'बँक कर्ज फेरफार', 'ई-हक्क महाभूमी', 'कायदेशीर सल्ला', 'जमीन महसूल'],
-        viralAudioCue: 'Solution-Oriented Clear Explainer Audio',
-        realLifeScenario: 'समजा, तुम्ही बँकेचे संपूर्ण कर्ज वेळेत फेडले, तरी तलाठी दप्तरी आपोआप नोंद होत नाही आणि इतर हक्कातील बोजा कायम राहिल्याने जमीन विकताना किंवा वारस नोंद करताना मोठी कायदेशीर अडचण येते...',
-        searchVolumeSurge: 'Google Trends MH +420% Search Surge'
-      };
-      hashtagList = '#बोजाकमीकरणे #Satbara #BankNOC #ईहक्क #जमीनमहसूल #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 14. ७/१२ फेरफार व वारस नोंद (Ferfar)
-    } else if (tLower.includes('फेरफार') || tLower.includes('७/१२') || tLower.includes('7/12') || tLower.includes('तलाठी') || tLower.includes('satbara')) {
-      legalSection = 'महाराष्ट्र जमीन महसूल संहिता १९६६ कलम १४९, १५० व २४७ (अपील अधिकार)';
-      hook = `वडिलोपार्जित शेतीवर किंवा खरेदी केलेल्या जमिनीवर तलाठी ७/१२ फेरफार नोंद प्रमाणित करत नाहीये? तुमचे कायदेशीर अधिकार जाणून घ्या!`;
-      formatA = `समजा, तुम्ही कायदेशीर खरेदीखत केले किंवा कुटुंबप्रमुखांच्या निधनानंतर वारस नोंदीसाठी अर्ज केला, परंतु तलाठ्याकडून विनाकारण फेरफार प्रलंबित ठेवला जात आहे.\n\n` +
-        `महाराष्ट्र जमीन महसूल संहिता १९६६ कलम १५० नुसार तलाठ्याने १५ दिवसांच्या आत नोटीस जारी करून हरकती मागवणे आणि हरकत नसल्यास फेरफार प्रमाणित करणे अनिवार्य आहे.\n\n` +
-        `जर कोणी खोटी हरकत घेतली असेल, तर प्रकरण वादग्रस्त फेरफार नोंदवहीत (Register of Disputed Cases) वर्ग होते आणि मंडळ अधिकाऱ्यांसमोर (Circle Officer) दोन्ही बाजूंची रीतसर सुनावणी होते.\n\n` +
-        `मंडळ अधिकाऱ्यांचा निर्णय अमान्य असल्यास कलम २४७ अन्वये उपविभागीय अधिकाऱ्यांकडे (SDO) ६० दिवसांच्या आत अपील दाखल करून न्याय मिळवता येतो.`;
-      formatB = `७/१२ फेरफार अडकल्यास कायदेशीर हक्क मिळवण्याच्या ३ पायऱ्या:\n\n` +
-        `पायरी १: ई-हक्क प्रणालीवरून ऑनलाईन अर्ज करून अर्जाची पावती व आवश्यक कागदपत्रे तलाठ्याकडे जमा करा.\n\n` +
-        `पायरी २: १५ दिवसांनंतर तलाठ्याकडून नोटीस व कच्चा फेरफार क्रमांक मागून घ्या आणि हरकतींची स्थिती तपासा.\n\n` +
-        `पायरी ३: तलाठ्याने विनाकारण अडवणूक केल्यास लोकसेवा हक्क कायद्यानुसार तहसीलदारांकडे प्रथम अपील दाखल करा.`;
-      visualPromptCue = 'Maharashtra Land Record Register of Ferfar Mutations, 7/12 Extract, Talathi official office record and Section 150 notice';
-      verificationInfo = {
-        applicableLaw: 'Maharashtra Land Revenue Code 1966',
-        sections: 'Sections 149, 150 & 247 (Appeals)',
-        citation: 'Maharashtra Land Revenue (Record of Rights and Registers) Rules',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['talathi ferfar niyam maharashtra', '7 12 ferfar nond delay complaint', 'e haqq ferfar status check online', 'mlrc section 150 notice'],
-        metaKeywords: ['७/१२ फेरफार नोंद', 'तलाठी नियम', 'वादग्रस्त फेरफार', 'कायदेशीर सल्ला', 'जमीन महसूल'],
-        viralAudioCue: 'Clear Assertive Legal Explainer Audio Track',
-        realLifeScenario: 'समजा, तुम्ही कायदेशीर खरेदीखत केले किंवा कुटुंबप्रमुखांच्या निधनानंतर वारस नोंदीसाठी अर्ज केला, परंतु तलाठ्याकडून विनाकारण फेरफार प्रलंबित ठेवला जात आहे...',
-        searchVolumeSurge: 'Google Trends MH +510% Search Surge'
-      };
-      hashtagList = '#फेरफारनोंद #७१२उतारा #तलाठी #MLRC150 #ईहक्क #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 15. वारस हक्क व मुलीचा वाटा
-    } else if (tLower.includes('वारस') || tLower.includes('मुलगी') || tLower.includes('बहीण') || tLower.includes('वडिलोपार्जित') || tLower.includes('वाटप')) {
-      legalSection = 'हिंदू वारसा सुधारणा कायदा २००५ कलम ६ व सर्वोच्च न्यायालय निकाल २०२० (विनीता शर्मा विरुद्ध राकेश शर्मा)';
-      hook = `वडिलोपार्जित शेतजमिनीत लग्न झालेल्या बहिणीला वाटा नाकारला जातोय? सर्वोच्च न्यायालयाचा हा ऐतिहासिक निकाल भावांना दाखवा!`;
-      formatA = `समजा, वडिलोपार्जित शेतजमीन किंवा घराचे वाटप करताना लग्न २००५ पूर्वी झाले या कारणावरून बहिणीला किंवा मुलीला हक्क देण्यास नकार दिला जात आहे.\n\n` +
-        `सर्वोच्च न्यायालयाच्या विनीता शर्मा विरुद्ध राकेश शर्मा (२०२०) या ऐतिहासिक निकालानुसार आणि हिंदू वारसा कायदा कलम ६ अन्वये मुलीला जन्मापासून मुलाइतकाच समान वारसा हक्क आहे.\n\n` +
-        `बहिणीची लेखी संमती किंवा स्वाक्षरी असल्याशिवाय ७/१२ वर झालेले परस्पर वाटप अथवा जमिनीची विक्री कायद्याच्या नजरेत बेकायदेशीर ठरते.\n\n` +
-        `हक्क नाकारल्यास सक्षम दिवाणी न्यायालयात फाळणी व स्वतंत्र वाटपाचा (Partition Suit) दावा दाखल करून स्वतःचा कायदेशीर हिस्सा आणि महसुली नोंद मिळवता येते.`;
-      formatB = `वडिलोपार्जित जमिनीत मुलींचा हक्क सिद्ध करण्याच्या ३ पायऱ्या:\n\n` +
-        `पायरी १: जमिनीचा मूळ ७/१२ उतारा, पूर्वजांचे फेरफार नोंदी आणि अधिकृत कौटुंबिक वंशावळ (Pedigree Tree) तयार करा.\n\n` +
-        `पायरी २: तलाठ्याकडे ई-हक्क प्रणालीद्वारे वारस नोंदीत मुलीचे/बहिणीचे नाव समाविष्ट करण्याचा अधिकृत अर्ज सादर करा.\n\n` +
-        `पायरी ३: सहहिस्सेदारांनी नकार दिल्यास दिवाणी न्यायालयात दावा दाखल करून मनाई हुकूम (Injunction Order) मिळवा.`;
-      visualPromptCue = 'Supreme Court of India judgment book, family pedigree genealogical tree, and equal coparcenary rights legal deed';
-      verificationInfo = {
-        applicableLaw: 'Hindu Succession (Amendment) Act 2005',
-        sections: 'Section 6 (Daughters Coparcenary Rights)',
-        citation: 'Supreme Court: Vineeta Sharma v. Rakesh Sharma (2020)',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['vadiloparjit jamin mulicha hakka marathi', 'vineeta sharma vs rakesh sharma marathi summary', 'hindu succession act section 6 daughters share'],
-        metaKeywords: ['वारस हक्क मुलीचा वाटा', 'विनीता शर्मा निकाल', 'वडिलोपार्जित जमीन', 'कायदेशीर सल्ला', 'महिला कायदे'],
-        viralAudioCue: 'Empowering Judicial Narrative Audio Track',
-        realLifeScenario: 'समजा, वडिलोपार्जित शेतजमीन किंवा घराचे वाटप करताना लग्न २००५ पूर्वी झाले या कारणावरून बहिणीला किंवा मुलीला हक्क देण्यास नकार दिला जात आहे...',
-        searchVolumeSurge: 'Google Trends MH +470% Search Surge'
-      };
-      hashtagList = '#वारसहक्क #मुलींचावाटा #विनीताशर्मा #HinduSuccession #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 16. चेक बाउन्स (Cheque Bounce)
-    } else if (tLower.includes('चेक') || tLower.includes('cheque') || tLower.includes('बाउन्स') || tLower.includes('138')) {
-      legalSection = 'निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट १८८१ कलम १३८, १४२ व BNSS २०२३ फौजदारी प्रक्रिया';
-      hook = `कोणाला उसने किंवा व्यवसायात दिलेले पैसे परत मिळवण्यासाठी घेतलेला चेक बँकेत बाउन्स झाला? या ३० दिवसांच्या मुदतीत हे पाऊल उचला!`;
-      formatA = `समजा, समोरच्या व्यक्तीने दिलेला चेक बँकेत 'अपूरा निधी' (Insufficient Funds) असल्यामुळे बाउन्स झाला आणि बँक मेमो मिळाला, तर वेळ वाया घालवू नका.\n\n` +
-        `निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट १८८१ कलम १३८ नुसार बँक मेमो मिळाल्यापासून ३० दिवसांच्या आत वकिलामार्फत १५ दिवसांची कायदेशीर नोटीस पाठवणे बंधनकारक आहे.\n\n` +
-        `नोटीस मिळाल्यापासून १५ दिवसांत समोरील व्यक्तीने पैसे न दिल्यास, पुढील ३० दिवसांच्या आत न्यायालयात फौजदारी खटला दाखल करावा लागतो.\n\n` +
-        `न्यायालयात गुन्हा सिद्ध झाल्यास चेकच्या रकमेच्या दुप्पट दंड आणि २ वर्षांपर्यंतच्या तुरुंगवासाची कायद्यात कडक तरतूद आहे.`;
-      formatB = `चेक बाउन्स झाल्यास पैसे वसूल करण्याच्या ३ महत्त्वाच्या पायऱ्या:\n\n` +
-        `पायरी १: बँकेतून मिळालेला मूळ बाउन्स झालेला चेक आणि बँक रिटर्न मेमो सुरक्षित ठेवा.\n\n` +
-        `पायरी २: ३० दिवसांच्या आत सक्षम वकिलामार्फत रजिस्टर्ड पोस्टाने १५ दिवसांची डिमांड नोटीस पाठवा.\n\n` +
-        `पायरी ३: नोटीस मुदत संपताच पुढील ३० दिवसांच्या आत न्यायदंडाधिकारी न्यायालयात फौजदारी तक्रार दाखल करा.`;
-      visualPromptCue = 'Dishonored bank cheque with Insufficient Funds memo, Legal Demand Notice, and Court Summons';
-      verificationInfo = {
-        applicableLaw: 'Negotiable Instruments Act 1881 & BNSS 2023',
-        sections: 'Section 138 (Dishonour of Cheque) & Section 142',
-        citation: 'Supreme Court Guidelines on Cheque Bounce Cases',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['cheque bounce kalam 138 notice format marathi', 'check bounce case rules time limit', 'cheque bounce niyam maharashtra'],
-        metaKeywords: ['चेक बाउन्स कायदा', 'कलम १३८ नोटीस', 'धनादेश अनादर', 'कायदेशीर सल्ला', 'न्यायालयीन प्रक्रिया'],
-        viralAudioCue: 'Fast Paced Alert Audio / Informative Voiceover',
-        realLifeScenario: 'समजा, समोरच्या व्यक्तीने दिलेला चेक बँकेत "अपूरा निधी" असल्यामुळे बाउन्स झाला आणि बँक मेमो मिळाला, तर वेळ वाया घालवू नका...',
-        searchVolumeSurge: 'Google Trends MH +430% Search Surge'
-      };
-      hashtagList = '#चेकबाउन्स #ChequeBounce #Section138 #NIACT #धनादेश #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 17. सायबर गुन्हे व १९३० (Cyber Fraud)
-    } else if (tLower.includes('सायबर') || tLower.includes('cyber') || tLower.includes('1930') || tLower.includes('ओटीपी')) {
-      legalSection = 'राष्ट्रीय सायबर सुरक्षा हेल्पलाईन १९३० व भारतीय न्याय संहिता (BNS 2023) कलम ३१८(४)';
-      hook = `ऑनलाइन लिंकवर क्लिक करून किंवा ओटीपी शेअर होऊन बँक खात्यातून पैसे कट झाले? पहिल्या 'गोल्डन अवर' मध्ये हे काम लगेच करा!`;
-      formatA = `समजा, वीज बिल, लॉटरी किंवा बँक केवायसीच्या खोट्या मेसेजवर क्लिक करून तुमच्या खात्यातून परस्पर पैसे कापले गेले, तर वेळ अजिबात वाया घालवू नका.\n\n` +
-        `फसवणूक झाल्यापासून पहिल्या १ ते २ तासांत (Golden Hour) राष्ट्रीय सायबर हेल्पलाइन १९३० वर त्वरित कॉल करा किंवा cybercrime.gov.in वर तक्रार नोंदवा.\n\n` +
-        `यामुळे पैसे ट्रान्सफर झालेले संशयित बँक खाते त्वरित फ्रीज केले जाते आणि तुमची रक्कम सुरक्षित राहण्याची शक्यता ९०% वाढते.\n\n` +
-        `तात्काळ बँक स्टेटमेंटसह जवळच्या सायबर पोलीस ठाण्यात भारतीय न्याय संहिता (BNS 2023) कलम ३१८(४) नुसार रीतसर तक्रार दाखल करा.`;
-      formatB = `सायबर फसवणुकीत पैसे परत मिळवण्याच्या ३ तात्काळ पायऱ्या:\n\n` +
-        `पायरी १: त्वरित १९३० क्रमांकावर कॉल करून ट्रान्झॅक्शन आयडी, बँक खाते क्रमांक व फसवणुकीची वेळ सांगा.\n\n` +
-        `पायरी २: बँकेला फोन करून संबंधित डेबिट कार्ड/नेट बँकिंग तात्काळ ब्लॉक करा आणि बँक स्टेटमेंट मिळवा.\n\n` +
-        `पायरी ३: नॅशनल सायबर क्राईम पोर्टलवरून मिळालेली पोचपावती घेऊन स्थानिक सायबर सेलमध्ये लेखी एफआयआर नोंदवा.`;
-      visualPromptCue = 'Cyber Crime Portal helpline 1930 logo, frozen bank account alert, and digital transaction security guide';
-      verificationInfo = {
-        applicableLaw: 'Information Technology Act 2000 & BNS 2023',
-        sections: 'IT Act Section 66D & BNS Section 318(4)',
-        citation: 'Ministry of Home Affairs Cyber Security Directives',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: ['cyber crime helpline 1930 marathi', 'online banking fraud paise parat kase milavave', 'cybercrime portal maharashtra complaint'],
-        metaKeywords: ['सायबर फसवणूक', 'हेल्पलाइन १९३०', 'गोल्डन अवर', 'कायदेशीर सल्ला', 'बँकिंग सुरक्षा'],
-        viralAudioCue: 'Urgent Alert Tone / High CTR Hook Voiceover',
-        realLifeScenario: 'समजा, वीज बिल, लॉटरी किंवा बँक केवायसीच्या खोट्या मेसेजवर क्लिक करून तुमच्या खात्यातून परस्पर पैसे कापले गेले, तर वेळ अजिबात वाया घालवू नका...',
-        searchVolumeSurge: 'Google Trends MH +530% Search Surge'
-      };
-      hashtagList = '#सायबरसुरक्षा #CyberCrime1930 #OnlineFraud #GoldenHour #बँकफसवणूक #आपलाकायदा #कायदेशीरसल्ला';
-
-    // 18. Default Title-Centric Fallback
-    } else {
-      legalSection = 'महाराष्ट्र शासन अधिकृत कायदे, महसूल संहिता व भारतीय न्याय संहिता २०२३';
-      hook = `${title.replace(/[?!।]/g, '')} या समस्येत अडकला आहात? कायद्याची ही महत्त्वाची तरतूद तुम्हाला माहिती असायलाच हवी!`;
-      formatA = `समजा, "${title.replace(/[?!।]/g, '')}" या कायदेशीर मुद्द्यावर तुमच्या किंवा तुमच्या कुटुंबावर अन्याय होत असेल आणि समोरची व्यक्ती सहकार्य करत नसेल, तर घाबरून न जाता कायद्याची अचूक माहिती जाणून घेणे गरजेचे आहे.\n\n` +
-        `महाराष्ट्र शासन नियम आणि भारतीय कायद्यानुसार सामान्य नागरिकांना त्यांच्या हक्कांचे संपूर्ण कायदेशीर संरक्षण देण्यात आले आहे.\n\n` +
-        `यासाठी संबंधित मूळ दस्तऐवज, शासकीय पावत्या व पुरावे गोळा करा आणि तोंडी चर्चेवर अवलंबून न राहता सक्षम प्राधिकरणाकडे अधिकृत लेखी नोटीस किंवा तक्रार दाखल करा.\n\n` +
-        `संबंधित अधिकाऱ्याने मुदतीत काम न केल्यास किंवा दाद न दिल्यास वरिष्ठ अपील अधिकारी अथवा न्यायालयात कायदेशीर दाद मिळवण्याचा नागरिकांना पूर्ण अधिकार आहे.`;
-      formatB = `या विषयातील कायदेशीर उपाययोजना आणि अधिकृत ३ पायऱ्या:\n\n` +
-        `पायरी १: प्रकरणाशी संबंधित सर्व मूळ कागदपत्रे, नोंदी व पुरावे सुरक्षित गोळा करा.\n\n` +
-        `पायरी २: संबंधित शासकीय कार्यालयात किंवा सक्षम प्राधिकरणाकडे विहित नमुन्यात लेखी अर्ज सादर करून पोचपावती घ्या.\n\n` +
-        `पायरी ३: विहित मुदतीत न्याय न मिळाल्यास कायद्यातील तरतुदींनुसार वरिष्ठ प्राधिकरणाकडे तात्काळ अपील दाखल करा.`;
-      visualPromptCue = 'Official Law Books, Maharashtra Government Gazette notification, Courtroom scales and verified citizen rights charter';
-      verificationInfo = {
-        applicableLaw: 'महाराष्ट्र शासन अधिकृत कायदे व महसूल संहिता',
-        sections: 'संबंधित विहित कलमे व शासकीय अधिसूचना',
-        citation: 'Maharashtra Government Gazette & Judicial Rulings',
-        isCompliant: true
-      };
-      seoInfo = {
-        googleTrends: [`${title.slice(0, 30)} कायदेशीर माहिती`, `${title.slice(0, 30)} नियम महाराष्ट्र`, 'aapla kayda legal advice'],
-        metaKeywords: [title.slice(0, 25), 'महाराष्ट्र कायदेशीर हक्क', 'कायदेशीर सल्ला', 'Reels Viral Legal Guide'],
-        viralAudioCue: 'Standard Legal Explainer Music / Clear Voiceover',
-        realLifeScenario: `समजा, "${title.replace(/[?!।]/g, '')}" या कायदेशीर मुद्द्यावर तुमच्या किंवा तुमच्या कुटुंबावर अन्याय होत असेल आणि समोरची व्यक्ती सहकार्य करत नसेल...`,
-        searchVolumeSurge: 'Google Trends MH +350% Search Surge'
-      };
-      hashtagList = '#आपलाकायदा #कायदेशीरसल्ला #MarathiLaw #कायदेशीरहक्क #महाराष्ट्र';
-    }
-
-    // Ensure the 3-sec high-retention viral hook is always chosen by default
-    const finalHook = hooks.shock || hook;
-
+    const finalHook = hooks.shock || matched.hook || '';
     const cta = `हा सविस्तर कायदेशीर व्हिडिओ आत्ताच सेव्ह करा, मित्रांना शेअर करा आणि अधिकृत कायदेशीर माहितीसाठी फॉलो करा आपला कायदा!`;
-
-    setScriptData({
+    const nextScriptData = {
       hook: finalHook,
-      bodyFormatA: formatA,
-      bodyFormatB: formatB,
-      legalSection,
+      bodyFormatA: matched.formatA,
+      bodyFormatB: matched.formatB,
+      legalSection: matched.legalSection,
       callToAction: cta,
-      fullText: `${finalHook}\n\n${formatA}\n\n${cta}`
-    });
+      fullText: `${finalHook}\n\n${matched.formatA}\n\n${cta}`
+    };
 
-    setVerificationData(verificationInfo);
-    setSeoMetadata(seoInfo);
-    setHashtags(hashtagList);
-    setSeoKeywords(seoInfo.metaKeywords.join(', '));
+    generatedForKeyRef.current = `${String(title).trim()}__${String(category).trim()}`;
+    setScriptData(nextScriptData);
+    setVerificationData(matched.verificationInfo);
+    setSeoMetadata(matched.seoInfo);
+    setHashtags(matched.hashtagList);
+    setSeoKeywords((matched.seoInfo?.metaKeywords || []).join(', '));
+    setCaptionText(`${title} ⚖️📜\n\nआपला कायदा – सोप्या मराठीत सविस्तर कायदेशीर मार्गदर्शन.\n\n📌 लागू कायदा व तरतूद: ${matched.legalSection}\n\n💡 वास्तववादी उदाहरण व उपाय:\n${matched.formatA}\n\n👉 ही अत्यंत महत्त्वाची कायदेशीर माहिती आपल्या कुटुंबियांना व मित्रांना नक्की शेअर करा!\nफॉलो करा 👉 @aaplakayda\n\n${matched.hashtagList}`);
+    setVisualPrompt(matched.visualPromptCue);
 
-    setCaptionText(`${title} ⚖️📜\n\nआपला कायदा – सोप्या मराठीत सविस्तर कायदेशीर मार्गदर्शन.\n\n📌 लागू कायदा व तरतूद: ${legalSection}\n\n💡 वास्तववादी उदाहरण व उपाय:\n${formatA}\n\n👉 ही अत्यंत महत्त्वाची कायदेशीर माहिती आपल्या कुटुंबियांना व मित्रांना नक्की शेअर करा!\nफॉलो करा 👉 @aaplakayda\n\n${hashtagList}`);
-    setVisualPrompt(visualPromptCue);
+    return nextScriptData;
   };
 
   const copyToClipboard = (text, fieldName) => {
@@ -1081,6 +418,22 @@ export default function Tab3VideoStudio({
 
   // REAL VIDEO GENERATION DISPATCH (Server if PC Online, Seamless Browser Engine if PC OFF)
   const handleStartRealVideoGeneration = async () => {
+    if (activePollTimerRef.current) {
+      clearInterval(activePollTimerRef.current);
+      activePollTimerRef.current = null;
+    }
+
+    // Ensure script ALWAYS matches the exact current topicTitle if user edited title and jumped steps directly
+    const currentKey = `${String(topicTitle || '').trim()}__${String(topicCategory || '').trim()}`;
+    let activeScriptData = scriptData;
+    if (!hasManualScriptEdit && generatedForKeyRef.current !== currentKey && topicTitle?.trim()) {
+      const topicObjMatch =
+        selectedTopic && (selectedTopic.topic_name === topicTitle || selectedTopic.title === topicTitle)
+          ? selectedTopic
+          : topicTitle;
+      activeScriptData = generateWorkflowScript(topicObjMatch, topicCategory);
+    }
+
     setIsGenerating(true);
     setRenderError(null);
     setRenderProgress(8);
@@ -1091,8 +444,8 @@ export default function Tab3VideoStudio({
     stopMarathiSpeech();
     setCurrentStep(8);
 
-    const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
-    const fullScript = `${scriptData.hook}\n\n${scriptBody}\n\n${scriptData.callToAction}`;
+    const scriptBody = selectedFormat === 'A' ? activeScriptData.bodyFormatA : activeScriptData.bodyFormatB;
+    const fullScript = `${activeScriptData.hook}\n\n${scriptBody}\n\n${activeScriptData.callToAction}`;
 
     try {
       const liveBackend = await ensureBackendConnected();
@@ -1161,6 +514,7 @@ export default function Tab3VideoStudio({
             pollFailCount++;
             if (pollFailCount >= 4) {
               clearInterval(pollTimer);
+              activePollTimerRef.current = null;
               await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
             }
             return;
@@ -1171,6 +525,7 @@ export default function Tab3VideoStudio({
             pollFailCount++;
             if (pollFailCount >= 3) {
               clearInterval(pollTimer);
+              activePollTimerRef.current = null;
               await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
             }
             return;
@@ -1185,6 +540,7 @@ export default function Tab3VideoStudio({
 
           if (job.status === 'completed') {
             clearInterval(pollTimer);
+            activePollTimerRef.current = null;
             setRenderedMode('server');
             setRenderedFileExt('mp4');
             setIsGenerating(false);
@@ -1199,16 +555,19 @@ export default function Tab3VideoStudio({
             loadReelsHistory();
           } else if (job.status === 'failed') {
             clearInterval(pollTimer);
+            activePollTimerRef.current = null;
             await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
           }
         } catch (pollErr) {
           pollFailCount++;
           if (pollFailCount >= 4) {
             clearInterval(pollTimer);
+            activePollTimerRef.current = null;
             await runBrowserVideoRender({ scriptText: fullScript, title: topicTitle });
           }
         }
       }, 1500);
+      activePollTimerRef.current = pollTimer;
 
     } catch (err) {
       console.warn('Cloud render fallback to browser engine:', err);
@@ -1433,6 +792,22 @@ export default function Tab3VideoStudio({
       {/* STEP CONTENT CONTAINER */}
       <div className="bg-navy-850 border border-navy-700 rounded-2xl p-5 sm:p-6 shadow-xl">
 
+        {topicTitle && currentStep >= 2 && (
+          <div className="mb-4 px-3 py-2 rounded-xl bg-navy-900/90 border border-gold-500/25 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs">
+            <div className="flex items-center space-x-2 min-w-0">
+              <span className="px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 font-bold shrink-0">सक्रिय विषय</span>
+              <span className="text-white font-semibold truncate">{topicTitle}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCurrentStep(1)}
+              className="text-[11px] text-gold-400 hover:text-gold-300 font-bold self-end sm:self-auto shrink-0"
+            >
+              विषय बदला ✎
+            </button>
+          </div>
+        )}
+
         {/* STEP 1: TOPIC SELECT */}
         {currentStep === 1 && (
           <div className="space-y-4">
@@ -1461,6 +836,17 @@ export default function Tab3VideoStudio({
                     onChange={(e) => setTopicCategory(e.target.value)}
                     className="w-full bg-navy-900 border border-navy-700 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-500"
                   >
+                    {topicCategory &&
+                      ![
+                        'महाराष्ट्र जमीन महसूल व गुंठेवारी',
+                        'तुकडेबंदी व खरेदीखत',
+                        '७/१२ फेरफार व वारस नोंद',
+                        'भारतीय नागरिक सुरक्षा संहिता २०२३ (BNSS)',
+                        'महिलांचे कायदेशीर अधिकार',
+                        'सायबर गुन्हे व डिजिटल सुरक्षा'
+                      ].includes(topicCategory) && (
+                        <option value={topicCategory}>{topicCategory}</option>
+                      )}
                     <option value="महाराष्ट्र जमीन महसूल व गुंठेवारी">महाराष्ट्र जमीन महसूल व गुंठेवारी</option>
                     <option value="तुकडेबंदी व खरेदीखत">तुकडेबंदी व खरेदीखत</option>
                     <option value="७/१२ फेरफार व वारस नोंद">७/१२ फेरफार व वारस नोंद</option>
@@ -1505,7 +891,12 @@ export default function Tab3VideoStudio({
               </button>
               <button
                 onClick={() => {
-                  generateWorkflowScript(topicTitle, topicCategory);
+                  setHasManualScriptEdit(false);
+                  const topicArg =
+                    selectedTopic && (selectedTopic.topic_name === topicTitle || selectedTopic.title === topicTitle)
+                      ? selectedTopic
+                      : topicTitle;
+                  generateWorkflowScript(topicArg, topicCategory);
                   setCurrentStep(2);
                 }}
                 className="flex items-center space-x-2 bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md"
@@ -1603,6 +994,7 @@ export default function Tab3VideoStudio({
                   rows={2}
                   value={scriptData.hook}
                   onChange={(e) => {
+                    setHasManualScriptEdit(true);
                     const newHook = e.target.value;
                     const scriptBody = selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB;
                     setScriptData({
@@ -1690,6 +1082,7 @@ export default function Tab3VideoStudio({
                   rows={9}
                   value={selectedFormat === 'A' ? scriptData.bodyFormatA : scriptData.bodyFormatB}
                   onChange={(e) => {
+                    setHasManualScriptEdit(true);
                     if (selectedFormat === 'A') {
                       setScriptData({ ...scriptData, bodyFormatA: e.target.value });
                     } else {
@@ -1708,7 +1101,10 @@ export default function Tab3VideoStudio({
                 <input
                   type="text"
                   value={scriptData.callToAction}
-                  onChange={(e) => setScriptData({ ...scriptData, callToAction: e.target.value })}
+                  onChange={(e) => {
+                    setHasManualScriptEdit(true);
+                    setScriptData({ ...scriptData, callToAction: e.target.value });
+                  }}
                   className="w-full bg-transparent text-xs text-gold-300 focus:outline-none"
                 />
               </div>

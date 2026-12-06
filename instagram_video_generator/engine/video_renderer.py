@@ -54,23 +54,7 @@ def get_browser_exe() -> Optional[str]:
             return p
     return None
 
-def resolve_scene_visual(scene_info: dict, overall_title: str, scene_idx: int) -> Optional[str]:
-    """
-    Selects the most accurate topic-specific documentary visual asset for the scene.
-    Ensures every legal video topic (Marriage, Land, Police/BNSS, Farm Road, Cheque Bounce, Women's Rights, Cyber)
-    displays authentic, context-matching background imagery.
-    """
-    text_content = (
-        scene_info.get("text", "") + " " +
-        scene_info.get("title", "") + " " +
-        scene_info.get("visual_cue", "") + " " +
-        overall_title
-    ).lower()
-    
-    # Check if specific visual is provided in scene_info
-    if scene_info.get("custom_bg") and os.path.exists(scene_info["custom_bg"]):
-        return scene_info["custom_bg"]
-        
+def _match_visual_path_for_context(text_content: str, scene_idx: int) -> Optional[str]:
     land_dir = os.path.join(VISUALS_DIR, "land_records")
     cyber_dir = os.path.join(VISUALS_DIR, "cyber_crime")
     women_dir = os.path.join(VISUALS_DIR, "womens_rights")
@@ -78,41 +62,16 @@ def resolve_scene_visual(scene_info: dict, overall_title: str, scene_idx: int) -
     police_dir = os.path.join(VISUALS_DIR, "police_bnss")
     cheque_dir = os.path.join(VISUALS_DIR, "cheque_bounce")
     farm_road_dir = os.path.join(VISUALS_DIR, "farm_road")
-    court_dir = os.path.join(VISUALS_DIR, "general_court")
 
-    # 1. Court Marriage, Love Life, Special Marriage Act, Inter-caste Marriage, Police Protection for Couples
+    # 1. Cyber Crime / Digital Arrest / 1930 / Loan Apps (BEFORE Police so 'डिजिटल अटक' resolves to Cyber)
     if any(k in text_content for k in [
-        "कोर्ट मॅरेज", "मॅरेज", "court marriage", "लग्न", "विवाह", "special marriage", "स्पेशल मॅरेज",
-        "प्रेमविवाह", "आंतरजातीय", "अंतरधर्मीय", "लता सिंग", "जोडीदार", "पती", "पत्नी", "लव्ह"
-    ]):
-        if os.path.exists(court_marriage_dir):
-            if scene_idx % 2 == 0:
-                p = os.path.join(court_marriage_dir, "court_marriage_registrar.jpg")
-            else:
-                p = os.path.join(court_marriage_dir, "special_marriage_act.jpg")
-            if os.path.exists(p): return p
-
-    # 2. Police, BNSS 2023, FIR, Arrest Rights, Bail, Police Protection, Criminal Law
-    if any(k in text_content for k in [
-        "पोलीस", "police", "bnss", "bns", "बीएनएसएस", "एफआयआर", "fir", "अटक", "arrest",
-        "जामीन", "bail", "कलम ३५", "कलम १७३", "कलम १७५", "फौजदारी", "गुन्हा", "४२०", "318", "३१८", "दंडाधिकारी"
-    ]):
-        if os.path.exists(police_dir):
-            if scene_idx % 2 == 0:
-                p = os.path.join(police_dir, "bnss_2023_police_justice.jpg")
-            else:
-                p = os.path.join(police_dir, "police_rights_notice_35.jpg")
-            if os.path.exists(p): return p
-
-    # 3. Cyber Crime / 1930 Helpline / Online Bank Fraud
-    if any(k in text_content for k in [
-        "सायबर", "cyber", "१९३०", "1930", "ओटीपी", "otp", "बँक फ्रॉड", "खात्यातून पैसे",
-        "डिजिटल अरेस्ट", "हॅकिंग", "ऑनलाइन फसवणूक"
+        "डिजिटल अटक", "digital arrest", "सायबर", "cyber", "१९३०", "1930", "ओटीपी", "otp",
+        "बँक फ्रॉड", "खात्यातून पैसे", "हॅकिंग", "ऑनलाइन फसवणूक", "लोन ॲप", "फेक लोन", "सिम स्वॅप"
     ]):
         cyber_img = os.path.join(cyber_dir, "cyber_fraud_1930.jpg")
         if os.path.exists(cyber_img): return cyber_img
 
-    # 4. Cheque Bounce, NI Act Section 138, Dishonoured Cheque, Return Memo
+    # 2. Cheque Bounce, NI Act Section 138
     if any(k in text_content for k in [
         "चेक", "धनादेश", "बाऊन्स", "बाउन्स", "bounce", "१३८", "138", "ni act",
         "बँक मेमो", "अपुऱ्या निधी", "चेक अनादर", "धनादेश अनादर"
@@ -121,26 +80,46 @@ def resolve_scene_visual(scene_info: dict, overall_title: str, scene_idx: int) -
             p = os.path.join(cheque_dir, "cheque_bounce_memo_138.jpg")
             if os.path.exists(p): return p
 
-    # 5. Farm Road, Sheti Vahiwat, Mamlatdar Court Section 5, Land Boundaries, E-Mojani
+    # 3. Court Marriage, Love Life, Special Marriage Act, Live-In
     if any(k in text_content for k in [
-        "रस्ता", "शेतरस्ता", "शेत रस्ता", "वहिवाट", "मामलतदार", "मामलेदार", "mlrc 143", "बांध", "सीमावाद", "मोजणी", "पांदण"
+        "कोर्ट मॅरेज", "मॅरेज", "court marriage", "लग्न", "विवाह", "special marriage", "स्पेशल मॅरेज",
+        "प्रेमविवाह", "आंतरजातीय", "अंतरधर्मीय", "लता सिंग", "जोडीदार", "लिव्ह-इन", "live-in"
+    ]):
+        if os.path.exists(court_marriage_dir):
+            p = os.path.join(
+                court_marriage_dir,
+                "court_marriage_registrar.jpg" if scene_idx % 2 == 0 else "special_marriage_act.jpg"
+            )
+            if os.path.exists(p): return p
+
+    # 4. Farm Road, Sheti Vahiwat, Mamlatdar Court Section 5, Land Boundaries, E-Mojani
+    if any(k in text_content for k in [
+        "रस्ता", "शेतरस्ता", "शेत रस्ता", "वहिवाट", "मामलतदार", "मामलेदार",
+        "mlrc 143", "बांध", "सीमावाद", "मोजणी", "पांदण", "ई-मोजणी"
     ]):
         if os.path.exists(farm_road_dir):
             p = os.path.join(farm_road_dir, "rural_farm_road_vahiwat.jpg")
             if os.path.exists(p): return p
 
-    # 6. Women's Rights, Stridhan, Domestic Violence, Daughter's Equal Inheritance
-    if any(k in text_content for k in ["स्त्रीधन", "stridhan", "दागिने", "कौटुंबिक हिंसाचार", "घरगुती हिंसाचार", "पोटगी", "maintenance", "dv act"]):
+    # 5. Women's Rights, Stridhan, Maintenance, DV Act, Daughter Inheritance
+    if any(k in text_content for k in [
+        "स्त्रीधन", "stridhan", "दागिने", "कौटुंबिक हिंसाचार", "घरगुती हिंसाचार",
+        "पोटगी", "maintenance", "dv act", "मुलाचा ताबा", "child custody"
+    ]):
         p = os.path.join(women_dir, "stridhan_legal_protection.jpg")
         if os.path.exists(p): return p
-    if any(k in text_content for k in ["मुलगी", "मुलींचा", "बहीण", "वारसा", "वारस", "हिंदू वारसा", "वडिलोपार्जित"]):
+    if any(k in text_content for k in [
+        "मुलगी", "मुलींचा", "बहीण", "वारसा", "वारस", "हिंदू वारसा", "वडिलोपार्जित", "विनीता शर्मा"
+    ]):
         women_img = os.path.join(women_dir, "daughter_inheritance_sec6.jpg")
         if os.path.exists(women_img): return women_img
 
-    # 7. Land Records, Gunthewari, Tukdebandi, 7/12, Ferfar, Plotting, Registered Deeds
+    # 6. Land Records, Gunthewari, Tukdebandi, 7/12, Ferfar, Deeds, RERA, Rent
     if any(k in text_content for k in [
-        "सातबारा", "7/12", "फेरफार", "गुंठेवारी", "तुकडेबंदी", "प्लॉट", "जमीन", "खरेदीखत", "नोंदणी",
-        "तलाठी", "मुद्रांक", "सर्च रिपोर्ट", "इंडेक्स २", "बिनशेती", "na जमीन"
+        "सातबारा", "7/12", "७/१२", "फेरफार", "गुंठेवारी", "तुकडेबंदी", "प्लॉट", "जमीन", "खरेदीखत",
+        "नोंदणी", "तलाठी", "मुद्रांक", "सर्च रिपोर्ट", "इंडेक्स २", "बिनशेती", "अकृषिक", "na जमीन",
+        "महारेरा", "रेरा", "बिल्डर", "भाडेकरार", "भाडेकरू", "मृत्युपत्र", "बक्षीसपत्र", "हक्कसोड",
+        "बोजा", "कुलमुखत्यार", "भोगवटादार", "भूसंपादन", "प्रतिकूल ताबा"
     ]):
         if os.path.exists(land_dir):
             land_cycle = [
@@ -149,16 +128,54 @@ def resolve_scene_visual(scene_info: dict, overall_title: str, scene_idx: int) -
                 "scene_3_solution_survey_map.jpg",
                 "scene_4_cta_registered_deed.jpg"
             ]
-            chosen = land_cycle[scene_idx % len(land_cycle)]
-            p = os.path.join(land_dir, chosen)
+            p = os.path.join(land_dir, land_cycle[scene_idx % len(land_cycle)])
             if os.path.exists(p): return p
 
-    # 8. High Court, Constitution, General Legal Justice (High-Quality Default)
+    # 7. Police, BNSS 2023, FIR, Arrest Rights, Bail (checked after specialized domains so police aid doesn't hijack Farm Road / Marriage)
+    if any(k in text_content for k in [
+        "अटकपूर्व जामीन", "झिरो एफआयआर", "zero fir", "पोलीस", "police", "bnss", "bns",
+        "बीएनएसएस", "एफआयआर", "fir", "अटक", "arrest", "जामीन", "bail",
+        "कलम ३५", "कलम ४३", "कलम १७३", "कलम १७५", "कलम ४८२", "फौजदारी", "४२०", "318", "३१८"
+    ]):
+        if os.path.exists(police_dir):
+            p = os.path.join(
+                police_dir,
+                "bnss_2023_police_justice.jpg" if scene_idx % 2 == 0 else "police_rights_notice_35.jpg"
+            )
+            if os.path.exists(p): return p
+
+    return None
+
+def resolve_scene_visual(scene_info: dict, overall_title: str, scene_idx: int) -> Optional[str]:
+    """
+    Selects the most accurate topic-specific documentary visual asset for the scene.
+    Prioritizes overall_title & visual_cue first so secondary mentions in a scene (e.g. 'police aid' in farm road)
+    never switch the reel to the wrong topic's backdrop.
+    """
+    if scene_info.get("custom_bg") and os.path.exists(scene_info["custom_bg"]):
+        return scene_info["custom_bg"]
+
+    title_cue_ctx = (overall_title + " " + scene_info.get("visual_cue", "")).lower()
+    matched = _match_visual_path_for_context(title_cue_ctx, scene_idx)
+    if matched:
+        return matched
+
+    full_ctx = (
+        scene_info.get("text", "") + " " +
+        scene_info.get("title", "") + " " +
+        title_cue_ctx
+    ).lower()
+    matched = _match_visual_path_for_context(full_ctx, scene_idx)
+    if matched:
+        return matched
+
+    # General Court / Constitution Default
+    court_dir = os.path.join(VISUALS_DIR, "general_court")
     if os.path.exists(court_dir):
         p = os.path.join(court_dir, "high_court_constitution_scales.jpg")
         if os.path.exists(p): return p
 
-    # Fallback to land records if available
+    land_dir = os.path.join(VISUALS_DIR, "land_records")
     if os.path.exists(land_dir):
         p = os.path.join(land_dir, "scene_2_problem_satbara_ferfar.jpg")
         if os.path.exists(p): return p

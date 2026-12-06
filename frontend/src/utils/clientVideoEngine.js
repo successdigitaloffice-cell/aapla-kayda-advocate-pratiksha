@@ -5,48 +5,18 @@
  * even when the local PC server is completely OFF.
  */
 
-// 1. Resolve Topic-Matched Visual Backdrop (mirrors Python video_renderer.py)
-export function resolveClientSceneVisual(sceneInfo = {}, overallTitle = '', sceneIdx = 0) {
-  const textContent = (
-    `${sceneInfo.text || ''} ${sceneInfo.title || ''} ${sceneInfo.visual_cue || ''} ${overallTitle || ''}`
-  ).toLowerCase();
-
-  // 1. Court Marriage, Love Life, Special Marriage Act
+function matchClientVisualForContext(textContent, sceneIdx = 0) {
+  // 1. Cyber Crime / Digital Arrest / 1930 / Loan Apps (BEFORE Police so 'डिजिटल अटक' hits Cyber)
   if (
     [
-      'कोर्ट मॅरेज', 'मॅरेज', 'court marriage', 'लग्न', 'विवाह', 'special marriage',
-      'स्पेशल मॅरेज', 'प्रेमविवाह', 'आंतरजातीय', 'अंतरधर्मीय', 'लता सिंग', 'जोडीदार',
-      'पती', 'पत्नी', 'लव्ह', 'लिव्ह-इन', 'live-in', 'live in'
-    ].some((k) => textContent.includes(k))
-  ) {
-    return sceneIdx % 2 === 0
-      ? './media/visuals/court_marriage/court_marriage_registrar.jpg'
-      : './media/visuals/court_marriage/special_marriage_act.jpg';
-  }
-
-  // 2. Police, BNSS 2023, FIR, Arrest Rights, Bail
-  if (
-    [
-      'पोलीस', 'police', 'bnss', 'bns', 'बीएनएसएस', 'एफआयआर', 'fir', 'अटक', 'arrest',
-      'जामीन', 'bail', 'कलम ३५', 'कलम १७३', 'कलम १७५', 'फौजदारी', 'गुन्हा', '४२०', '318', '३१८', 'दंडाधिकारी'
-    ].some((k) => textContent.includes(k))
-  ) {
-    return sceneIdx % 2 === 0
-      ? './media/visuals/police_bnss/bnss_2023_police_justice.jpg'
-      : './media/visuals/police_bnss/police_rights_notice_35.jpg';
-  }
-
-  // 3. Cyber Crime / 1930 Helpline / Online Fraud
-  if (
-    [
-      'सायबर', 'cyber', '१९३०', '1930', 'ओटीपी', 'otp', 'बँक फ्रॉड', 'खात्यातून पैसे',
-      'डिजिटल अरेस्ट', 'हॅकिंग', 'ऑनलाइन फसवणूक'
+      'डिजिटल अटक', 'digital arrest', 'सायबर', 'cyber', '१९३०', '1930', 'ओटीपी', 'otp',
+      'बँक फ्रॉड', 'खात्यातून पैसे', 'हॅकिंग', 'ऑनलाइन फसवणूक', 'लोन ॲप', 'फेक लोन', 'सिम स्वॅप'
     ].some((k) => textContent.includes(k))
   ) {
     return './media/visuals/cyber_crime/cyber_fraud_1930.jpg';
   }
 
-  // 4. Cheque Bounce, NI Act Section 138
+  // 2. Cheque Bounce, NI Act Section 138
   if (
     [
       'चेक', 'धनादेश', 'बाऊन्स', 'बाउन्स', 'bounce', '१३८', '138', 'ni act',
@@ -56,33 +26,48 @@ export function resolveClientSceneVisual(sceneInfo = {}, overallTitle = '', scen
     return './media/visuals/cheque_bounce/cheque_bounce_memo_138.jpg';
   }
 
-  // 5. Farm Road, Sheti Vahiwat, Mamlatdar Court Section 5, Boundaries
+  // 3. Court Marriage, Love Life, Special Marriage Act, Live-In
+  if (
+    [
+      'कोर्ट मॅरेज', 'मॅरेज', 'court marriage', 'लग्न', 'विवाह', 'special marriage',
+      'स्पेशल मॅरेज', 'प्रेमविवाह', 'आंतरजातीय', 'अंतरधर्मीय', 'लता सिंग', 'जोडीदार',
+      'लिव्ह-इन', 'live-in', 'live in'
+    ].some((k) => textContent.includes(k))
+  ) {
+    return sceneIdx % 2 === 0
+      ? './media/visuals/court_marriage/court_marriage_registrar.jpg'
+      : './media/visuals/court_marriage/special_marriage_act.jpg';
+  }
+
+  // 4. Farm Road, Sheti Vahiwat, Mamlatdar Court Section 5, Boundaries
   if (
     [
       'रस्ता', 'शेतरस्ता', 'शेत रस्ता', 'वहिवाट', 'मामलतदार', 'मामलेदार',
-      'mlrc 143', 'बांध', 'सीमावाद', 'मोजणी', 'पांदण'
+      'mlrc 143', 'बांध', 'सीमावाद', 'मोजणी', 'पांदण', 'ई-मोजणी'
     ].some((k) => textContent.includes(k))
   ) {
     return './media/visuals/farm_road/rural_farm_road_vahiwat.jpg';
   }
 
-  // 6. Women's Rights, Stridhan, DV Act, Daughter's Inheritance
+  // 5. Women's Rights, Stridhan, DV Act, Maintenance, Daughter's Inheritance
   if (
-    ['स्त्रीधन', 'stridhan', 'दागिने', 'कौटुंबिक हिंसाचार', 'घरगुती हिंसाचार', 'पोटगी', 'maintenance', 'dv act'].some((k) =>
+    ['स्त्रीधन', 'stridhan', 'दागिने', 'कौटुंबिक हिंसाचार', 'घरगुती हिंसाचार', 'पोटगी', 'maintenance', 'dv act', 'मुलाचा ताबा', 'child custody'].some((k) =>
       textContent.includes(k)
     )
   ) {
     return './media/visuals/womens_rights/stridhan_legal_protection.jpg';
   }
-  if (['मुलगी', 'मुलींचा', 'बहीण', 'वारसा', 'वारस', 'हिंदू वारसा', 'वडिलोपार्जित'].some((k) => textContent.includes(k))) {
+  if (['मुलगी', 'मुलींचा', 'बहीण', 'वारसा', 'वारस', 'हिंदू वारसा', 'वडिलोपार्जित', 'विनीता शर्मा'].some((k) => textContent.includes(k))) {
     return './media/visuals/womens_rights/daughter_inheritance_sec6.jpg';
   }
 
-  // 7. Land Records, Gunthewari, Tukdebandi, 7/12, Ferfar, Plotting
+  // 6. Land Records, Gunthewari, Tukdebandi, 7/12, Ferfar, Plotting, RERA, Rent
   if (
     [
       'सातबारा', '7/12', '७/१२', 'फेरफार', 'गुंठेवारी', 'तुकडेबंदी', 'प्लॉट', 'जमीन',
-      'खरेदीखत', 'नोंदणी', 'तलाठी', 'मुद्रांक', 'सर्च रिपोर्ट', 'इंडेक्स २', 'बिनशेती', 'na जमीन'
+      'खरेदीखत', 'नोंदणी', 'तलाठी', 'मुद्रांक', 'सर्च रिपोर्ट', 'इंडेक्स २', 'बिनशेती', 'अकृषिक', 'na जमीन',
+      'महारेरा', 'रेरा', 'बिल्डर', 'भाडेकरार', 'भाडेकरू', 'मृत्युपत्र', 'बक्षीसपत्र', 'हक्कसोड',
+      'बोजा', 'कुलमुखत्यार', 'भोगवटादार', 'भूसंपादन', 'प्रतिकूल ताबा'
     ].some((k) => textContent.includes(k))
   ) {
     const landCycle = [
@@ -93,6 +78,31 @@ export function resolveClientSceneVisual(sceneInfo = {}, overallTitle = '', scen
     ];
     return landCycle[sceneIdx % landCycle.length];
   }
+
+  // 7. Police, BNSS 2023, FIR, Arrest Rights, Bail
+  if (
+    [
+      'अटकपूर्व जामीन', 'झिरो एफआयआर', 'zero fir', 'पोलीस', 'police', 'bnss', 'bns', 'बीएनएसएस', 'एफआयआर', 'fir',
+      'अटक', 'arrest', 'जामीन', 'bail', 'कलम ३५', 'कलम ४३', 'कलम १७३', 'कलम १७५', 'कलम ४८२', 'फौजदारी', '४२०', '318', '३१८'
+    ].some((k) => textContent.includes(k))
+  ) {
+    return sceneIdx % 2 === 0
+      ? './media/visuals/police_bnss/bnss_2023_police_justice.jpg'
+      : './media/visuals/police_bnss/police_rights_notice_35.jpg';
+  }
+
+  return null;
+}
+
+// 1. Resolve Topic-Matched Visual Backdrop (mirrors Python video_renderer.py)
+export function resolveClientSceneVisual(sceneInfo = {}, overallTitle = '', sceneIdx = 0) {
+  const titleCueCtx = `${overallTitle || ''} ${sceneInfo.visual_cue || ''}`.toLowerCase();
+  const titleMatch = matchClientVisualForContext(titleCueCtx, sceneIdx);
+  if (titleMatch) return titleMatch;
+
+  const fullCtx = `${sceneInfo.text || ''} ${sceneInfo.title || ''} ${titleCueCtx}`.toLowerCase();
+  const fullMatch = matchClientVisualForContext(fullCtx, sceneIdx);
+  if (fullMatch) return fullMatch;
 
   // 8. High Court / Constitution / General Legal Justice
   return './media/visuals/general_court/high_court_constitution_scales.jpg';
