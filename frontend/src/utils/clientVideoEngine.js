@@ -745,6 +745,94 @@ export async function renderReelInBrowser({
 }
 
 // 6. Browser Marathi Speech Synthesis (for Voice Preview & Live Video Narration when PC is OFF)
+const MARATHI_UNITS_MAP = {
+  0: 'शून्य', 1: 'एक', 2: 'दोन', 3: 'तीन', 4: 'चार', 5: 'पाच', 6: 'सहा', 7: 'सात', 8: 'आठ', 9: 'नऊ', 10: 'दहा',
+  11: 'अकरा', 12: 'बारा', 13: 'तेरा', 14: 'चौदा', 15: 'पंधरा', 16: 'सोळा', 17: 'सतरा', 18: 'अठरा', 19: 'एकोणीस', 20: 'वीस',
+  21: 'एकवीस', 22: 'बावीस', 23: 'तेवीस', 24: 'चोवीस', 25: 'पंचवीस', 26: 'सव्वीस', 27: 'सत्तावीस', 28: 'अठ्ठावीस', 29: 'एकोणतीस', 30: 'तीस',
+  31: 'एकतीस', 32: 'बत्तीस', 33: 'तेहेतीस', 34: 'चौतीस', 35: 'पस्तीस', 36: 'छत्तीस', 37: 'सदतीस', 38: 'अडतीस', 39: 'एकोणचाळीस', 40: 'चाळीस',
+  41: 'एकचाळीस', 42: 'बेचाळीस', 43: 'त्रेचाळीस', 44: 'चव्वेचाळीस', 45: 'पंचेचाळीस', 46: 'शेहेचाळीस', 47: 'सत्तेचाळीस', 48: 'अठ्ठेचाळीस', 49: 'एकोणपन्नास', 50: 'पन्नास',
+  51: 'एक्कावन्न', 52: 'बावन्न', 53: 'त्रेपन्न', 54: 'चोपन्न', 55: 'पंचावन्न', 56: 'छप्पन्न', 57: 'सत्तावन्न', 58: 'अठ्ठावन्न', 59: 'एकोणसाठ', 60: 'साठ',
+  61: 'एकसष्ठ', 62: 'बासष्ठ', 63: 'त्रेसष्ठ', 64: 'चौसष्ठ', 65: 'पासष्ठ', 66: 'सहासष्ठ', 67: 'सदुसष्ठ', 68: 'अडुसष्ठ', 69: 'एकोणसत्तर', 70: 'सत्तर',
+  71: 'एकाहत्तर', 72: 'बाहत्तर', 73: 'त्र्याहत्तर', 74: 'चौऱ्याहत्तर', 75: 'पंच्याहत्तर', 76: 'शहात्तर', 77: 'सत्त्याहत्तर', 78: 'अठ्ठ्याहत्तर', 79: 'एकोणऐंशी', 80: 'ऐंशी',
+  81: 'एक्याऐंशी', 82: 'ब्याऐंशी', 83: 'त्र्याऐंशी', 84: 'चौऱ्याऐंशी', 85: 'पंच्याऐंशी', 86: 'शहाऐंशी', 87: 'सत्त्याऐंशी', 88: 'अठ्ठ्याऐंशी', 89: 'एकोणनव्वद', 90: 'नव्वद',
+  91: 'एक्याण्णव', 92: 'ब्याण्णव', 93: 'त्र्याण्णव', 94: 'चौऱ्याण्णव', 95: 'पंच्याण्णव', 96: 'शहाण्णव', 97: 'सत्त्याण्णव', 98: 'अठ्ठ्याण्णव', 99: 'नव्व्याण्णव', 100: 'शंभर'
+};
+
+function numToMarathiWordsClient(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num) || num < 0) return String(n);
+  if (MARATHI_UNITS_MAP[num]) return MARATHI_UNITS_MAP[num];
+  if (num < 100) return String(num);
+  if (num < 1000) {
+    const h = Math.floor(num / 100);
+    const rem = num % 100;
+    const pref = { 1: 'एकशे', 2: 'दोनशे', 3: 'तीनशे', 4: 'चारशे', 5: 'पाचशे', 6: 'सहाशे', 7: 'सातशे', 8: 'आठशे', 9: 'नऊशे' }[h] || `${h}शे`;
+    return rem === 0 ? pref : `${pref} ${numToMarathiWordsClient(rem)}`;
+  }
+  if (num >= 1800 && num <= 1999) {
+    const pref = num < 1900 ? 'अठराशे' : 'एकोणीसशे';
+    const rem = num % 100;
+    return rem === 0 ? pref : `${pref} ${numToMarathiWordsClient(rem)}`;
+  }
+  if (num >= 2000 && num <= 2099) {
+    const rem = num % 100;
+    return rem === 0 ? 'दोन हजार' : `दोन हजार ${numToMarathiWordsClient(rem)}`;
+  }
+  return String(num);
+}
+
+export function normalizeMarathiForBrowserSpeech(rawText) {
+  if (!rawText) return '';
+  let s = String(rawText)
+    .replace(/[\u{10000}-\u{10ffff}]/gu, ' ')
+    .replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d))
+    .replace(/—|–|--+/g, ', ')
+    .replace(/[;:]+/g, ', ');
+
+  const satbara = '(?:(?<!\\d)7\\s*\\/\\s*12|7\\s*बारा)';
+  s = s
+    .replace(new RegExp(satbara + '\\s*वर', 'g'), 'सातबाऱ्यावर')
+    .replace(new RegExp(satbara + '\\s*च्या', 'g'), 'सातबाऱ्याच्या')
+    .replace(new RegExp(satbara, 'g'), 'सातबारा')
+    .replace(/\b8\s*[-/]?\s*[Aaअ]\b/g, 'आठ-अ')
+    .replace(/\bAdvocate\s+Pratiksha\b/gi, 'ॲडव्होकेट प्रतीक्षा')
+    .replace(/\bMahaRERA\b|\bRERA\b/gi, 'महारेरा')
+    .replace(/\bBNSS\b/gi, 'भारतीय नागरिक सुरक्षा संहिता बी.एन.एस.एस.')
+    .replace(/\bBNS\b/gi, 'भारतीय न्याय संहिता बी.एन.एस.')
+    .replace(/\bBSA\b/gi, 'भारतीय साक्ष्य अधिनियम बी.एस.ए.')
+    .replace(/\bIPC\b/gi, 'आय.पी.सी.')
+    .replace(/\bCrPC\b/gi, 'सी.आर.पी.सी.')
+    .replace(/\bMLRC\b/gi, 'महाराष्ट्र जमीन महसूल संहिता')
+    .replace(/\bFIR\b/gi, 'एफ.आय.आर.')
+    .replace(/\bRTS\b/gi, 'लोकसेवा हक्क कायदा आर.टी.एस.')
+    .replace(/\bNI\s*Act\b/gi, 'निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट')
+    .replace(/\bRegistered\s+Sale\s+Deed\b/gi, 'नोंदणीकृत खरेदीखत')
+    .replace(/\bSale\s+Deed\b/gi, 'खरेदीखत')
+    .replace(/\bTitle\s+Clearance\s+Certificate\b/gi, 'टायटल क्लिअरन्स सर्टिफिकेट')
+    .replace(/\bAnticipatory\s+Bail\b/gi, 'अटकपूर्व जामीन')
+    .replace(/\bE-?Haqq\b/gi, 'ई हक्क')
+    .replace(/\bE-?Mojani\b/gi, 'ई मोजणी')
+    .replace(/\bMahabhumi\b/gi, 'महाभूमी पोर्टल')
+    .replace(/\bDySLR\b/gi, 'डी.वाय.एस.एल.आर.')
+    .replace(/\bSDO\b/gi, 'एस.डी.ओ.')
+    .replace(/\bNOC\b/gi, 'एन.ओ.सी.')
+    .replace(/\bClass\s*2\b/gi, 'वर्ग दोन')
+    .replace(/\bClass\s*1\b/gi, 'वर्ग एक')
+    .replace(/\b1930\b/g, 'राष्ट्रीय सायबर हेल्पलाईन क्रमांक एकोणीस तीस')
+    .replace(/कलम\s*(\d+)\s*\(\s*(\d+)\s*\)/g, (_, a, b) => `कलम ${numToMarathiWordsClient(a)} उपकलम ${numToMarathiWordsClient(b)}`)
+    .replace(/कलम\s*(\d+)/g, (_, a) => `कलम ${numToMarathiWordsClient(a)}`)
+    .replace(/(\d+)\s*%/g, (_, a) => `${numToMarathiWordsClient(a)} टक्के`)
+    .replace(/\b(18\d{2}|19\d{2}|20[0-4]\d)\b/g, (y) => numToMarathiWordsClient(y))
+    .replace(/\b(\d{1,3})\b/g, (n) => numToMarathiWordsClient(n))
+    .replace(/जिल्हाधिकारी/g, 'जिल्हा धिकारी')
+    .replace(/कायद्यांतर्गत/g, 'कायद्या अंतर्गत')
+    .replace(/हक्कसोडपत्र/g, 'हक्क सोड पत्र')
+    .replace(/कुलमुखत्यारपत्र/g, 'कुल मुखत्यार पत्र')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return s;
+}
+
 export function stopMarathiSpeech() {
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -761,7 +849,8 @@ export function speakMarathiScript(text, { voice = 'aarohi', speed = 1.10, onEnd
     }
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const normalizedText = normalizeMarathiForBrowserSpeech(text);
+    const utterance = new SpeechSynthesisUtterance(normalizedText || text);
     const voices = window.speechSynthesis.getVoices() || [];
     const mrVoice =
       voices.find((v) => v.lang.toLowerCase().startsWith('mr')) ||

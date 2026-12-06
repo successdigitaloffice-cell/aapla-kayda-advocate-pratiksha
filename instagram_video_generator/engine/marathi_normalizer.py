@@ -17,7 +17,7 @@ MARATHI_NUMS_1_TO_100: Dict[int, str] = {
     0: 'शून्य', 1: 'एक', 2: 'दोन', 3: 'तीन', 4: 'चार', 5: 'पाच', 6: 'सहा', 7: 'सात', 8: 'आठ', 9: 'नऊ', 10: 'दहा',
     11: 'अकरा', 12: 'बारा', 13: 'तेरा', 14: 'चौदा', 15: 'पंधरा', 16: 'सोळा', 17: 'सतरा', 18: 'अठरा', 19: 'एकोणीस', 20: 'वीस',
     21: 'एकवीस', 22: 'बावीस', 23: 'तेवीस', 24: 'चोवीस', 25: 'पंचवीस', 26: 'सव्वीस', 27: 'सत्तावीस', 28: 'अठ्ठावीस', 29: 'एकोणतीस', 30: 'तीस',
-    31: 'एकतीस', 32: 'बत्तीस', 33: 'तेहेतीस', 34: 'चौतीस', 35: 'पस्तीस', 36: 'छत्तीस', 37: 'सदतीस', 38: 'अडतीस', 39: 'एकेचाळीस', 40: 'चाळीस',
+    31: 'एकतीस', 32: 'बत्तीस', 33: 'तेहेतीस', 34: 'चौतीस', 35: 'पस्तीस', 36: 'छत्तीस', 37: 'सदतीस', 38: 'अडतीस', 39: 'एकोणचाळीस', 40: 'चाळीस',
     41: 'एकचाळीस', 42: 'बेचाळीस', 43: 'त्रेचाळीस', 44: 'चव्वेचाळीस', 45: 'पंचेचाळीस', 46: 'शेहेचाळीस', 47: 'सत्तेचाळीस', 48: 'अठ्ठेचाळीस', 49: 'एकोणपन्नास', 50: 'पन्नास',
     51: 'एक्कावन्न', 52: 'बावन्न', 53: 'त्रेपन्न', 54: 'चोपन्न', 55: 'पंचावन्न', 56: 'छप्पन्न', 57: 'सत्तावन्न', 58: 'अठ्ठावन्न', 59: 'एकोणसाठ', 60: 'साठ',
     61: 'एकसष्ठ', 62: 'बासष्ठ', 63: 'त्रेसष्ठ', 64: 'चौसष्ठ', 65: 'पासष्ठ', 66: 'सहासष्ठ', 67: 'सदुसष्ठ', 68: 'अडुसष्ठ', 69: 'एकोणसत्तर', 70: 'सत्तर',
@@ -128,18 +128,22 @@ LEGAL_PRONUNCIATION_DICT: List[Tuple[str, str]] = [
     (r'\bप्रतिज्ञापत्र\b|\bअ‍ॅफिडेव्हिट\b', 'प्रतिज्ञापत्र'),
 
     # Brand
-    (r'\bAapla\s+Kayda\b|\bआपला\s*कायदा\b', 'आपला कायदा'),
+    (r'\bAapla\s+Kayda\b|\bआपला\s*कायदा\b|\b@?aaplakayda\b', 'आपला कायदा'),
+    (r'\bAdvocate\s+Pratiksha\b|\bAdvocatePratiksha\b', 'ॲडव्होकेट प्रतीक्षा'),
+    (r'\bAdvocate\b', 'ॲडव्होकेट'),
 
-    # New Criminal Sanhitas 2023 & Old Acts
-    (r'\bBNSS\b|\bबीएनएसएस\b|\bबी\.?एन\.?एस\.?एस\.?\b', 'भारतीय नागरिक सुरक्षा संहिता बी.एन.एस.एस.'),
-    (r'\bBNS\b|\bबीएनएस\b|\bबी\.?एन\.?एस\.?\b', 'भारतीय न्याय संहिता बी.एन.एस.'),
-    (r'\bBSA\b|\bबीएसए\b|\bबी\.?एस\.?ए\.?\b', 'भारतीय साक्ष्य अधिनियम बी.एस.ए.'),
-    (r'\bIPC\b|\bआयपीसी\b|\bआय\.?पी\.?सी\.?\b', 'आय.पी.सी. भारतीय दंड विधान'),
+    # New Criminal Sanhitas 2023 & Old Acts (longest first)
+    (r'\bBharatiya\s+Nagarik\s+Suraksha\s+Sanhita\b|\bBNSS\b|\bबीएनएसएस\b|\bबी\.?एन\.?एस\.?एस\.?\b', 'भारतीय नागरिक सुरक्षा संहिता बी.एन.एस.एस.'),
+    (r'\bBharatiya\s+Nyaya\s+Sanhita\b|\bBNS\b|\bबीएनएस\b|\bबी\.?एन\.?एस\.?\b', 'भारतीय न्याय संहिता बी.एन.एस.'),
+    (r'\bBharatiya\s+Sakshya\s+Adhiniyam\b|\bBSA\b|\bबीएसए\b|\bबी\.?एस\.?ए\.?\b', 'भारतीय साक्ष्य अधिनियम बी.एस.ए.'),
+    (r'\bIndian\s+Penal\s+Code\b|\bIPC\b|\bआयपीसी\b|\bआय\.?पी\.?सी\.?\b', 'आय.पी.सी. भारतीय दंड विधान'),
     (r'\bCrPC\b|\bसीआरपीसी\b|\bसी\.?आर\.?पी\.?सी\.?\b', 'सी.आर.पी.सी. फौजदारी प्रक्रिया संहिता'),
     (r'\bCPC\b|\bसीपीसी\b|\bसी\.?पी\.?सी\.?\b', 'सी.पी.सी. दिवाणी प्रक्रिया संहिता'),
+    (r'\bZero\s+FIR\b', 'झिरो एफ.आय.आर.'),
     (r'\bFIR\b|\bएफआयआर\b|\bएफ\.?आय\.?आर\.?\b', 'एफ.आय.आर. प्रथम माहिती अहवाल'),
+    (r'\bAnticipatory\s+Bail\b', 'अटकपूर्व जामीन'),
     (r'\bRTI\b|\bआरटीआय\b|\bआर\.?टी\.?आय\.?\b', 'माहिती अधिकार आर.टी.आय.'),
-    (r'\bRERA\b|\bमहारेरा\b|\bरेरा\b', 'महारेरा'),
+    (r'\bMahaRERA\b|\bRERA\b|\bमहारेरा\b|\bरेरा\b', 'महारेरा'),
     (r'\bMLRC\b|\bएमएलआरसी\b', 'महाराष्ट्र जमीन महसूल संहिता'),
     (r'\bE-?Haqq\b|\bई-?हक्क\b', 'ई हक्क प्रणाली'),
     (r'\bE-?Ferfar\b|\bई-?फेरफार\b', 'ई फेरफार प्रणाली'),
@@ -158,17 +162,79 @@ LEGAL_PRONUNCIATION_DICT: List[Tuple[str, str]] = [
     (r'\bPOCSO\b|\bपॉक्सो\b', 'पॉक्सो कायदा'),
     (r'\bG\.?S\.?T\.?\b|\bजीएसटी\b', 'जी.एस.टी.'),
     (r'\bT\.?D\.?S\.?\b|\bटीडीएस\b', 'टी.डी.एस.'),
+    (r'\bM\.?R\.?P\.?\b', 'एम.आर.पी. कमाल किरकोळ किंमत'),
+    (r'\bE\.?M\.?I\.?\b', 'ई.एम.आय. मासिक हप्ता'),
+    (r'\bN\.?P\.?C\.?I\.?\b', 'एन.पी.सी.आय.'),
+    (r'\bC\.?G\.?R\.?F\.?\b', 'सी.जी.आर.एफ. वीज ग्राहक तक्रार मंच'),
+    (r'\bPOSH\b', 'पॉश कायदा'),
+    (r'\bUGC\b', 'यु.जी.सी.'),
+    (r'\bDigilocker\b', 'डिजिलॉकर'),
     (r'\bU\.?P\.?I\.?\b|\bयूपीआय\b', 'यु.पी.आय.'),
     (r'\bO\.?T\.?P\.?\b|\bओटीपी\b', 'ओ.टी.पी.'),
     (r'\bK\.?Y\.?C\.?\b|\bकेवायसी\b', 'के.वाय.सी.'),
     (r'\bR\.?B\.?I\.?\b|\bआरबीआय\b', 'भारतीय रिझर्व्ह बँक आर.बी.आय.'),
-    (r'\bTransfer\s+of\s+Property\s+Act\b', 'मालमत्ता हस्तांतरण कायदा'),
+    (r'\bTransfer\s+of\s+Property\s+Act\b|\bTPA\b', 'मालमत्ता हस्तांतरण कायदा'),
     (r'\bRegistration\s+Act\b', 'नोंदणी अधिनियम'),
     (r'\bSpecial\s+Marriage\s+Act\b', 'विशेष विवाह कायदा'),
-    (r'\bHindu\s+Succession\s+Act\b', 'हिंदू वारसा हक्क कायदा'),
-    (r'\bDomestic\s+Violence\s+Act\b|\bPWDVA\b', 'कौटुंबिक हिंसाचार प्रतिबंधक कायदा'),
+    (r'\bHindu\s+Succession\s+Act\b|\bHSA\b', 'हिंदू वारसा हक्क कायदा'),
+    (r'\bIndian\s+Succession\s+Act\b|\bISA\b', 'भारतीय वारसा अधिनियम'),
+    (r'\bDomestic\s+Violence\s+Act\b|\bPWDVA\b|\bDV\s*Act\b|\bDV\b', 'कौटुंबिक हिंसाचार प्रतिबंधक कायदा'),
     (r'\bConsumer\s+Protection\s+Act\b', 'ग्राहक संरक्षण कायदा'),
-    (r"\bMamlatdar'?s?\s+Courts?\s+Act\b", 'मामलेदार न्यायालय कायदा')
+    (r"\bMamlatdar'?s?\s+Courts?\s+Act\b", 'मामलेदार न्यायालय कायदा'),
+    (r'\bSpecific\s+Relief\s+Act\b', 'विशिष्ट अनुतोष अधिनियम'),
+    (r'\bLimitation\s+Act\b', 'मुदत कायदा'),
+    (r'\bMotor\s+Vehicles\s+Act\b', 'मोटार वाहन कायदा'),
+    (r'\bIndian\s+Contract\s+Act\b', 'भारतीय करार कायदा'),
+    (r'\bGeneral\s+Clauses\s+Act\b', 'जनरल क्लॉजेस कायदा'),
+    (r'\bPowers\s+of\s+Attorney\s+Act\b', 'कुलमुखत्यारपत्र अधिनियम'),
+    (r'\bNegotiable\s+Instruments\s+Act\b', 'निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट धनादेश कायदा'),
+    (r'\bMaharashtra\s+Stamp\s+Act\b|\bBombay\s+Stamp\s+Act\b|\bStamp\s+Act\b', 'महाराष्ट्र मुद्रांक अधिनियम'),
+    (r'\bE-?Daakhil\b', 'ई दाखल पोर्टल'),
+    (r'\bMHA\b', 'गृह मंत्रालय एम.एच.ए.'),
+    (r'\bSOP\b', 'एस.ओ.पी. कार्यपद्धती'),
+    (r'\bArticle\s+(\d+)', r'संविधान अनुच्छेद \1'),
+    (r'\bLegal\s+Metrology\b', 'वजन आणि मापे कायदा'),
+    (r'\bIT\s+Act\b', 'माहिती तंत्रज्ञान कायदा आय.टी. ॲक्ट'),
+    (r'\bRegistered\s+Sale\s+Deed\b', 'नोंदणीकृत खरेदीखत रजिस्टर्ड सेल डीड'),
+    (r'\bSale\s+Deed\b', 'खरेदीखत सेल डीड'),
+    (r'\bGift\s+Deed\b', 'बक्षीसपत्र गिफ्ट डीड'),
+    (r'\bRelease\s+Deed\b', 'हक्कसोडपत्र रिलीज डीड'),
+    (r'\bPartition\s+Deed\b', 'वाटपपत्र पार्टिशन डीड'),
+    (r'\bMortgage\s+Deed\b', 'गहाणखत मॉर्गेज डीड'),
+    (r'\bCancellation\s+Deed\b', 'रद्दीकरण दस्त कॅन्सलेशन डीड'),
+    (r'\bTitle\s+Clearance\s+Certificate\b', 'टायटल क्लिअरन्स सर्टिफिकेट'),
+    (r'\bEncumbrance\s+Certificate\b', 'बोजा प्रमाणपत्र'),
+    (r'\bAdverse\s+Possession\b', 'प्रतिकूल ताबा'),
+    (r'\bFake\s+Loan\s+Apps?\b', 'बनावट कर्ज ॲप्स'),
+    (r'\bSIM\s+Swap(?:\s+Fraud)?\b', 'सिम स्वॅप फसवणूक'),
+    (r'\bDigital\s+Arrest\b', 'डिजिटल अटक'),
+    (r'\bNon[- ]?Agriculturist\b', 'बिगर शेतकरी'),
+    (r'\bOpen\s+Space\b', 'मोकळी जागा ओपन स्पेस'),
+    (r'\bCapital\s+Gains(?:\s+Tax)?\b', 'भांडवली नफा कर'),
+    (r'\bLand\s+Acquisition\b', 'भूसंपादन'),
+    (r'\bPot\s*Kharab[a]?\b', 'पोटखराबा'),
+    (r'\bGawthan\b', 'गावठाण'),
+    (r'\bSatbara\b', 'सातबारा'),
+    (r'\bChild\s+Custody\b', 'मुलाचा ताबा चाइल्ड कस्टडी'),
+    (r'\bMaintenance\b', 'पोटगी मेन्टेनन्स'),
+    (r'\bSenior\s+Citizens?\b', 'ज्येष्ठ नागरिक'),
+    (r'\bLalita\s+Kumari\b', 'ललिता कुमारी'),
+    (r'\bArnesh\s+Kumar\b', 'अर्नेश कुमार'),
+    (r'\bVineeta\s+Sharma\b', 'विनीता शर्मा'),
+    (r'\bPratibha\s+Rani\b', 'प्रतिभा राणी'),
+    (r'\bSuraj\s+Lamp\b', 'सूरज लॅम्प'),
+    (r'\bLata\s+Singh\b', 'लता सिंग'),
+    (r'\bIndra\s+Sarma\b', 'इंद्रा शर्मा'),
+    (r'\bD\.?\s*Velusamy\b', 'डी. वेलुसामी'),
+    (r'\bRakesh\s+Sharma\b', 'राकेश शर्मा'),
+    (r'\bShared\s+Household\b', 'संयुक्त कुटुंब निवास'),
+    (r'\bLive-in(?:\s+Relationship)?\b', 'लिव्ह-इन नातेसंबंध'),
+    (r'\bCircle\s+Officer\b', 'मंडळ अधिकारी'),
+    (r'\bCollector\b', 'जिल्हाधिकारी'),
+    (r'\bArchitect\b', 'वास्तुविशारद आर्किटेक्ट'),
+    (r'\bSurveyor\b', 'शासकीय मोजणी अधिकारी सर्व्हेअर'),
+    (r'\bLegal\s+Notice\b', 'कायदेशीर नोटीस'),
+    (r'\bSearch\s+Report\b', 'सर्च रिपोर्ट')
 ]
 
 # Historical Law Years Mapping
@@ -355,6 +421,23 @@ JODSHABDH_PHONETIC_RULES: List[Tuple[str, str]] = [
     (r'पंचायतसमिती', 'पंचायत समिती'),
     (r'महानगरपालिका', 'महानगर पालिका'),
     (r'जिल्हाधिकारी', 'जिल्हा धिकारी'),
+    (r'जिल्हाधिकाऱ्यां', 'जिल्हा धिकाऱ्यां'),
+    (r'प्रांताधिकारी', 'प्रांत अधिकारी'),
+    (r'प्रांताधिकाऱ्यां', 'प्रांत अधिकाऱ्यां'),
+    (r'कायद्यांतर्गत', 'कायद्या अंतर्गत'),
+    (r'परिपत्रकानुसार', 'परिपत्रका नुसार'),
+    (r'नियमानुसार', 'नियमा नुसार'),
+    (r'अंमलबजावणी', 'अंमल बजावणी'),
+    (r'अल्पवयीनत्व', 'अल्पवयीन त्व'),
+    (r'तडजोडपात्र', 'तडजोड पात्र'),
+    (r'सर्वसामान्य', 'सर्व सामान्य'),
+    (r'मध्यमवर्गीय', 'मध्यम वर्गीय'),
+    (r'कुटुंबप्रमुख', 'कुटुंब प्रमुख'),
+    (r'स्वकष्टार्जित', 'स्व कष्टार्जित'),
+    (r'प्रथमदर्शनी', 'प्रथम दर्शनी'),
+    (r'विवेकाधिकार', 'विवेक अधिकार'),
+    (r'शीरदृष्ट्या', 'शीर दृष्ट्या'),
+    (r'व्यक्तीविरुद्ध', 'व्यक्ती विरुद्ध'),
 
     # 7. Family & Social
     (r'स्त्रीधन', 'स्त्री धन'),
@@ -469,11 +552,18 @@ def normalize_marathi_text(raw_text: str) -> str:
     s = re.sub(r'\bCTS\b|\bसीटीएस\b', 'नगर भूमापन क्रमांक सी.टी.एस.', s, flags=re.I)
     s = re.sub(r'\bETS\b', 'ई.टी.एस. मोजणी यंत्र', s, flags=re.I)
 
-    # Land Tenures & Status
+    # URLs & Domain Pronunciation (read naturally in Marathi instead of broken letters)
+    s = re.sub(r'https?://', '', s, flags=re.I)
+    s = re.sub(r'\bcybercrime\.gov\.in\b', 'सायबर क्राईम डॉट जी.ओ.व्ही. डॉट इन', s, flags=re.I)
+    s = re.sub(r'\bbhulekh\.mahabhumi\.gov\.in\b', 'भूलेख महाभूमी डॉट जी.ओ.व्ही. डॉट इन', s, flags=re.I)
+    s = re.sub(r'\bmaharera\.maharashtra\.gov\.in\b', 'महारेरा डॉट महाराष्ट्र डॉट जी.ओ.व्ही. डॉट इन', s, flags=re.I)
+    s = re.sub(r'\bigrmaharashtra\.gov\.in\b', 'आय.जी.आर. महाराष्ट्र डॉट जी.ओ.व्ही. डॉट इन', s, flags=re.I)
+
+    # Land Tenures, Class & Status
     s = re.sub(r'\bDeemed\s+NA\b|\bडीम्ड\s*एनए\b', 'डीम्ड अकृषिक एन.ए.', s, flags=re.I)
     s = re.sub(r'\bNA\b|\bN\.A\.\b|\bएनए\b', 'अकृषिक एन.ए.', s, flags=re.I)
-    s = re.sub(r'\bवर्ग\s*2\b|\bवर्ग\s*२\b', 'वर्ग दोन', s)
-    s = re.sub(r'\bवर्ग\s*1\b|\bवर्ग\s*१\b', 'वर्ग एक', s)
+    s = re.sub(r'\bClass\s*2\b|\bवर्ग\s*2\b|\bवर्ग\s*२\b', 'वर्ग दोन', s, flags=re.I)
+    s = re.sub(r'\bClass\s*1\b|\bवर्ग\s*1\b|\bवर्ग\s*१\b', 'वर्ग एक', s, flags=re.I)
     s = re.sub(r'\bभोगवटादार\s*वर्ग\s*दोन\b', 'भोगवटादार वर्ग दोन', s)
     s = re.sub(r'\bIndex\s*2\b|\bइंडेक्स\s*2\b|\bइंडेक्स\s*२\b', 'इंडेक्स दोन', s, flags=re.I)
     s = re.sub(r'\bPOA\b|\bपीओए\b', 'कुलमुखत्यारपत्र पॉवर ऑफ ॲटर्नी', s, flags=re.I)
@@ -481,19 +571,28 @@ def normalize_marathi_text(raw_text: str) -> str:
     s = re.sub(r'\bPower\s+of\s+Attorney\b', 'कुलमुखत्यारपत्र पॉवर ऑफ ॲटर्नी', s, flags=re.I)
     s = re.sub(r'\bSearch\s+Report\b', 'सर्च रिपोर्ट', s, flags=re.I)
     s = re.sub(r'\bTitle\s+Clear(?:ance)?\b', 'टायटल क्लिअर दाखला', s, flags=re.I)
+    s = re.sub(r'\bOther\s+Rights\b', 'इतर हक्क', s, flags=re.I)
 
-    # 6. DUPLICATE PREVENTION FOR SANHITAS & HELPLINES
+    # 6. DUPLICATE PREVENTION FOR SANHITAS & HELPLINES (including fused tokens like BNSS2023 / BNSS503)
+    s = re.sub(r'\bCyberHelpline1930\b|\b1930Helpline\b', 'राष्ट्रीय सायबर हेल्पलाईन क्रमांक एकोणीस तीस', s, flags=re.I)
+    s = re.sub(r'\bBNSS\s*[-]?\s*(\d{1,3})\b', r'भारतीय नागरिक सुरक्षा संहिता बी.एन.एस.एस. कलम \1', s, flags=re.I)
+    s = re.sub(r'\bBNS\s*[-]?\s*(\d{1,3})\b', r'भारतीय न्याय संहिता बी.एन.एस. कलम \1', s, flags=re.I)
+    s = re.sub(r'\bMLRC\s*[-]?\s*(1966)\b', 'महाराष्ट्र जमीन महसूल संहिता एकोणीसशे छासष्ट', s, flags=re.I)
+    s = re.sub(r'\bNI\s*Act\s*[-]?\s*(\d{1,3})\b', r'निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट कलम \1', s, flags=re.I)
     s = re.sub(r'(\bभारतीय\s*नागरिक\s*सुरक्षा\s*संहिता[^\(\n]{0,35})\(\s*BNSS\s*\)', r'\1(बी.एन.एस.एस.)', s, flags=re.I)
-    s = re.sub(r'(\bभारतीय\s*नागरिक\s*सुरक्षा\s*संहिता[^\(\n]{0,35})\bBNSS\b', r'\1 बी.एन.एस.एस.', s, flags=re.I)
-    s = re.sub(r'\bBNSS\b|\bबीएनएसएस\b', 'भारतीय नागरिक सुरक्षा संहिता बी.एन.एस.एस.', s, flags=re.I)
+    s = re.sub(r'(\bभारतीय\s*नागरिक\s*सुरक्षा\s*संहिता[^\(\n]{0,35})\bBNSS(?:\s*2023)?\b', r'\1 बी.एन.एस.एस.', s, flags=re.I)
+    s = re.sub(r'\bBNSS\b|\bBNSS2023\b|\bबीएनएसएस\b', 'भारतीय नागरिक सुरक्षा संहिता बी.एन.एस.एस.', s, flags=re.I)
 
     s = re.sub(r'(\bभारतीय\s*न्याय\s*संहिता[^\(\n]{0,35})\(\s*BNS\s*\)', r'\1(बी.एन.एस.)', s, flags=re.I)
-    s = re.sub(r'(\bभारतीय\s*न्याय\s*संहिता[^\(\n]{0,35})\bBNS\b', r'\1 बी.एन.एस.', s, flags=re.I)
-    s = re.sub(r'\bBNS\b|\bबीएनएस\b', 'भारतीय न्याय संहिता बी.एन.एस.', s, flags=re.I)
+    s = re.sub(r'(\bभारतीय\s*न्याय\s*संहिता[^\(\n]{0,35})\bBNS(?:\s*2023)?\b', r'\1 बी.एन.एस.', s, flags=re.I)
+    s = re.sub(r'\bBNS\b|\bBNS2023\b|\bबीएनएस\b', 'भारतीय न्याय संहिता बी.एन.एस.', s, flags=re.I)
 
     s = re.sub(r'(\bभारतीय\s*साक्ष्य\s*अधिनियम[^\(\n]{0,35})\(\s*BSA\s*\)', r'\1(बी.एस.ए.)', s, flags=re.I)
-    s = re.sub(r'(\bभारतीय\s*साक्ष्य\s*अधिनियम[^\(\n]{0,35})\bBSA\b', r'\1 बी.एस.ए.', s, flags=re.I)
+    s = re.sub(r'(\bभारतीय\s*साक्ष्य\s*अधिनियम[^\(\n]{0,35})\bBSA(?:\s*2023)?\b', r'\1 बी.एस.ए.', s, flags=re.I)
     s = re.sub(r'\bBSA\b|\bबीएसए\b', 'भारतीय साक्ष्य अधिनियम बी.एस.ए.', s, flags=re.I)
+
+    # Marathi 'vs' separator
+    s = re.sub(r'(?<=\s)vs\.?(?=\s|$)', 'विरुद्ध', s, flags=re.I)
 
     # Percentages: Run before helplines/standalone numbers to avoid 100% matching 100
     def replace_percent(m):
@@ -553,18 +652,27 @@ def normalize_marathi_text(raw_text: str) -> str:
     s = re.sub(r'कलम\s*(\d+)\s*[-]?\s*([a-zA-Zअआइईउकखगघबडमह])(?![a-zA-Z0-9\u0900-\u097F])', replace_letter_kalam, s)
     s = re.sub(r'कलम\s*(\d+)\s*\(\s*([a-zA-Z])\s*\)', lambda m: f"कलम {number_to_marathi_words(int(m.group(1)))} उपकलम {letter_map.get(m.group(2).upper(), m.group(2).upper())}", s)
 
-    # Pure numeric section: e.g. कलम 420, कलम 138, कलम 35
+    # Pure numeric section: e.g. कलम 420, कलम 138, कलम 35 (even before /36A or व 36A)
     def replace_plain_kalam(m):
         sec = int(m.group(1))
         return f"कलम {number_to_marathi_words(sec)}"
 
     s = re.sub(r'कलम\s*(\d+)(?![a-zA-Z0-9\u0900-\u097F])', replace_plain_kalam, s)
 
-    # 9. STEPS & ORDINALS (उदा. पायरी १, पायरी २, फॉर्म १६)
+    # Standalone statutory letter sections anywhere (e.g. 36A, 8B, 8B., 8ब, 41A, 39A, 42A-D, 66D)
+    s = re.sub(
+        r'(?<![A-Za-z0-9\u0900-\u097F])(\d{1,3})[-]?([ABCDFबअकडग])(?![a-zA-Z0-9\u0900-\u097F])',
+        lambda m: f"{number_to_marathi_words(int(m.group(1)))} {letter_map.get(m.group(2).upper(), m.group(2))}",
+        s
+    )
+
+    # 9. STEPS & ORDINALS (उदा. पायरी १, पायरी २, फॉर्म १६, १०वी, 1., 2.)
     s = re.sub(r'\bपायरी\s*(\d+)', lambda m: f"पायरी क्रमांक {number_to_marathi_words(int(m.group(1)))}", s)
     s = re.sub(r'\bफॉर्म\s*(\d+)', lambda m: f"फॉर्म क्रमांक {number_to_marathi_words(int(m.group(1)))}", s)
+    s = re.sub(r'(?<![\dA-Za-z])(\d{1,2})(वी|वा|वे|व्या)(?![\u0900-\u097F])', lambda m: f"{number_to_marathi_words(int(m.group(1)))}{m.group(2)}", s)
+    s = re.sub(r'(^|\n)\s*(\d{1,2})\.(?=\s)', lambda m: f"{m.group(1)}{number_to_marathi_words(int(m.group(2)))}, ", s)
 
-    # 10. NUMBER RANGES: e.g. 1 ते 2 गुंठे, 1 ते 3 गुंठे, 1 ते 2 तास, 15 ते 30 दिवस
+    # 10. NUMBER RANGES: e.g. 1 ते 2 गुंठे, 1-2 गुंठ्याचे, 15 ते 30 दिवस
     def replace_range(m):
         n1 = int(m.group(1))
         n2 = int(m.group(2))
@@ -574,7 +682,7 @@ def normalize_marathi_text(raw_text: str) -> str:
     range_units = r'(गुंठे|गुंठा|एकर|दिवस|दिवसांत|दिवसांच्या|तास|तासांत|महिने|महिन्यांत|वर्षे|वर्षांत|लाख|हजार|टक्के|रुपये)'
     s = re.sub(rf'\b(\d+)\s*(?:ते|-)\s*(\d+)\s*{range_units}', replace_range, s)
 
-    # 11. PERCENTAGES & CURRENCIES
+    # 11. PERCENTAGES & CURRENCIES (fixed: strictly match ₹ / Rs / INR — never '.' or 's' in Class 2!)
     def replace_percent(m):
         n = int(m.group(1))
         return f"{number_to_marathi_words(n)} टक्के"
@@ -589,7 +697,7 @@ def normalize_marathi_text(raw_text: str) -> str:
         except ValueError:
             return f"{amt_str} रुपये"
 
-    s = re.sub(r'[₹Rs\.]{1,3}\s*([\d,]+)', replace_currency, s)
+    s = re.sub(r'(?:₹|(?<![A-Za-z])Rs\.?|(?<![A-Za-z])INR)\s*([\d,]+)', replace_currency, s)
     s = re.sub(r'([\d,]+)\s*रुपये', replace_currency, s)
 
     # 12. DATES & YEARS
@@ -606,6 +714,12 @@ def normalize_marathi_text(raw_text: str) -> str:
 
     # Dynamic 4-digit statutory/calendar years (1800-2049)
     s = re.sub(r'\b(18\d{2}|19\d{2}|20[0-4]\d)\b', lambda m: year_to_marathi(m.group(1)), s)
+
+    # Generic numeric hyphen/to ranges (after dates/years so 1-2 गुंठ्याचे -> एक ते दोन गुंठ्याचे)
+    s = re.sub(r'\b(\d{1,3})\s*(?:ते|-)\s*(\d{1,3})\b', lambda m: f"{number_to_marathi_words(int(m.group(1)))} ते {number_to_marathi_words(int(m.group(2)))}", s)
+
+    # Decimal multipliers/numbers (e.g. 1.5, 0.95, 1.10)
+    s = re.sub(r'\b(\d+)\.(\d+)\b', lambda m: f"{number_to_marathi_words(int(m.group(1)))} पॉईंट {number_to_marathi_words(int(m.group(2)))}", s)
 
     # 13. QUANTITIES & MEASUREMENTS (उदा. १५ दिवसांची, ६० दिवसांत, २ वर्षांपर्यंत, ७ वर्षांपेक्षा)
     def replace_quantities(m):
@@ -630,11 +744,51 @@ def normalize_marathi_text(raw_text: str) -> str:
     s = re.sub(r'\bNotice\b|\bनोटीस\b', 'नोटीस', s, flags=re.I)
     s = re.sub(r'\bNI\s+Act\b|\bएनआय\s*ॲक्ट\b|\bएन\.?आय\.?\s*ॲक्ट\b', 'निगोशिएबल इन्स्ट्रुमेंट्स ॲक्ट धनादेश कायदा', s, flags=re.I)
 
-    # 15. APPLY LEGAL DICTIONARY
+    # 15. APPLY LEGAL DICTIONARY & ADDITIONAL COMMON LEGAL ACRONYMS
+    s = re.sub(r'\bNC\b', 'एन.सी. अदखलपात्र तक्रार', s)
+    s = re.sub(r'\bSP\b', 'पोलीस अधीक्षक एस.पी.', s)
+    s = re.sub(r'\bCP\b', 'पोलीस आयुक्त सी.पी.', s)
+    s = re.sub(r'\bDP\b', 'विकास आराखडा डी.पी.', s)
+    s = re.sub(r'\bTP\b', 'नगररचना टी.पी.', s)
     for pattern, replacement in LEGAL_PRONUNCIATION_DICT:
         if any(k in pattern for k in ['BNSS', 'BNS', 'BSA', '7', '8']):
             continue
         s = re.sub(pattern, replacement, s, flags=re.IGNORECASE)
+
+    # Catch any leftover standalone English legal loanwords cleanly
+    extra_english_map = [
+        (r'\bStay\s+Order\b', 'स्थगिती आदेश स्टे ऑर्डर'),
+        (r'\bInjunction(?:\s+Order)?\b', 'मनाई हुकूम'),
+        (r'\bPartition\s+Suit\b', 'वाटपाचा दिवाणी दावा'),
+        (r'\bMutation\b', 'फेरफार नोंद'),
+        (r'\bCertificate\b', 'प्रमाणपत्र'),
+        (r'\bJudgement\b|\bJudgment\b', 'न्यायालयीन निकाल'),
+        (r'\bRegistered\b', 'नोंदणीकृत'),
+        (r'\bReceipt\b', 'पोहोच पावती'),
+        (r'\bPortal\b', 'पोर्टल'),
+        (r'\bSurvey\b', 'मोजणी सर्व्हे'),
+        (r'\bOrder\b', 'आदेश'),
+        (r'\bDeed\b', 'दस्तऐवज'),
+        (r'\bCourt\b', 'न्यायालय'),
+        (r'\bAct\b', 'कायदा'),
+        (r'\bLaw\b|\bLaws\b', 'कायदा'),
+        (r'\bRights\b', 'अधिकार'),
+        (r'\bLand\b', 'जमीन'),
+        (r'\bLoan\b', 'कर्ज'),
+        (r'\bTax\b', 'कर'),
+        (r'\bFraud\b', 'फसवणूक'),
+        (r'\bBail\b', 'जामीन'),
+        (r'\bArrest\b', 'अटक'),
+        (r'\bMarriage\b', 'विवाह'),
+        (r'\bSuccession\b', 'वारसा'),
+        (r'\bPossession\b', 'ताबा'),
+        (r'\bReservation\b', 'आरक्षण'),
+        (r'\bWelfare\b', 'कल्याण'),
+        (r'\bMinor\b', 'अल्पवयीन'),
+        (r'\bRelationship\b', 'नातेसंबंध'),
+    ]
+    for pat, repl in extra_english_map:
+        s = re.sub(pat, repl, s, flags=re.I)
 
     # 16. REMAINING STANDALONE NUMBERS (1 to 9,99,999)
     s = re.sub(r'\b\d{1,6}\b', lambda m: number_to_marathi_words(int(m.group(0))), s)
